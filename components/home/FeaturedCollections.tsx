@@ -1,0 +1,58 @@
+'use client';
+
+import React from 'react';
+import { Property } from '@/types/property';
+import { FeaturedCard } from './FeaturedCard';
+import { Icon } from '@/components/common/Icon';
+
+interface FeaturedCollectionsProps {
+  properties: Property[];
+  favorites: Set<string>;
+  onToggleFavorite: (id: string) => void;
+  onViewAll?: () => void;
+  onSelectProperty?: (property: Property) => void;
+}
+
+export function FeaturedCollections({
+  properties,
+  favorites,
+  onToggleFavorite,
+  onViewAll,
+  onSelectProperty,
+}: FeaturedCollectionsProps) {
+  if (properties.length === 0) return null;
+
+  return (
+    <section className="mb-16">
+      <div className="flex items-end justify-between mb-8">
+        <div>
+          <h2 className="text-2xl font-light text-nordic-dark">
+            Featured Collections
+          </h2>
+          <p className="text-nordic-muted mt-1 text-sm">
+            Curated properties for the discerning eye.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onViewAll}
+          className="hidden sm:flex items-center gap-1 text-sm font-medium text-mosque hover:opacity-70 transition-opacity"
+        >
+          View all <Icon name="arrow_forward" className="text-sm" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {properties.map((property) => (
+          <FeaturedCard
+            key={property.id}
+            property={property}
+            isFavorite={favorites.has(property.id)}
+            onToggleFavorite={onToggleFavorite}
+            onClick={onSelectProperty}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
