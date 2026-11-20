@@ -93,7 +93,9 @@ export function FeaturedCard({
           </div>
           <div className="flex items-center gap-2 text-nordic-muted text-sm">
             <Icon name="square_foot" className="text-lg text-mosque/80" />
-            <span>{property.specs.sqm.toLocaleString()} m²</span>
+            <span suppressHydrationWarning>
+              {property.specs.sqm.toLocaleString('en-US')} m²
+            </span>
           </div>
         </div>
       </div>

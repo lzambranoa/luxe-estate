@@ -215,7 +215,7 @@ export default function HomeScreen() {
 
               <div>
                 <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-2">
-                  Max Price: {priceRange >= 10000000 ? 'No limit' : `$${(priceRange / 1000).toLocaleString()}k`}
+                  Max Price: {priceRange >= 10000000 ? 'No limit' : `$${(priceRange / 1000).toLocaleString('en-US')}k`}
                 </label>
                 <input
                   type="range"
