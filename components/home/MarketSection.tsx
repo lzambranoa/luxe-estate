@@ -1,18 +1,27 @@
 'use client';
 
 import React from 'react';
-import { Property } from '@/types/property';
+import { MarketFilter, Property } from '@/types/property';
 import { PropertyCard } from './PropertyCard';
+import { Pagination } from './Pagination';
 
 interface MarketSectionProps {
   properties: Property[];
   favorites: Set<string>;
-  onToggleFavorite: (id: string) => void;
-  activeFilter: 'all' | 'sale' | 'rent';
-  onFilterChange: (filter: 'all' | 'sale' | 'rent') => void;
-  onLoadMore?: () => void;
-  hasMore?: boolean;
+  onToggleFavorite: (id: string, property?: Property) => void;
+  activeFilter: MarketFilter;
+  onFilterChange: (filter: MarketFilter) => void;
   onSelectProperty?: (property: Property) => void;
+  pagination?: {
+    currentPage: number;
+    totalPages: number;
+    totalCount: number;
+    pageSize: number;
+    buildHref: (page: number) => string;
+    onPageNavigate?: () => void;
+  };
+  isLoading?: boolean;
+  hideFilterTabs?: boolean;
 }
 
 export function MarketSection({
@@ -21,18 +30,19 @@ export function MarketSection({
   onToggleFavorite,
   activeFilter,
   onFilterChange,
-  onLoadMore,
-  hasMore = false,
   onSelectProperty,
+  pagination,
+  isLoading = false,
+  hideFilterTabs = false,
 }: MarketSectionProps) {
-  const filterTabs: Array<{ id: 'all' | 'sale' | 'rent'; label: string }> = [
+  const filterTabs: Array<{ id: MarketFilter; label: string }> = [
     { id: 'all', label: 'All' },
     { id: 'sale', label: 'Buy' },
     { id: 'rent', label: 'Rent' },
   ];
 
   return (
-    <section>
+    <section className={isLoading ? 'opacity-65 transition-opacity' : 'transition-opacity'}>
       {/* Section Header */}
       <div className="flex items-end justify-between mb-8">
         <div>
@@ -45,7 +55,32 @@ export function MarketSection({
         </div>
 
         {/* Desktop Buy / Rent / All filter tabs */}
-        <div className="hidden md:flex bg-white p-1 rounded-lg border border-nordic-dark/5">
+        {!hideFilterTabs && (
+          <div className="hidden md:flex bg-white p-1 rounded-lg border border-nordic-dark/5">
+            {filterTabs.map((tab) => {
+              const isActive = activeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onFilterChange(tab.id)}
+                  className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-nordic-dark text-white shadow-sm'
+                      : 'text-nordic-muted hover:text-nordic-dark'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Mobile filter tabs */}
+      {!hideFilterTabs && (
+        <div className="flex md:hidden mb-6 bg-white p-1 rounded-lg border border-nordic-dark/5 w-fit">
           {filterTabs.map((tab) => {
             const isActive = activeFilter === tab.id;
             return (
@@ -53,7 +88,7 @@ export function MarketSection({
                 key={tab.id}
                 type="button"
                 onClick={() => onFilterChange(tab.id)}
-                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer ${
+                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
                   isActive
                     ? 'bg-nordic-dark text-white shadow-sm'
                     : 'text-nordic-muted hover:text-nordic-dark'
@@ -64,28 +99,7 @@ export function MarketSection({
             );
           })}
         </div>
-      </div>
-
-      {/* Mobile filter tabs */}
-      <div className="flex md:hidden mb-6 bg-white p-1 rounded-lg border border-nordic-dark/5 w-fit">
-        {filterTabs.map((tab) => {
-          const isActive = activeFilter === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onFilterChange(tab.id)}
-              className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
-                isActive
-                  ? 'bg-nordic-dark text-white shadow-sm'
-                  : 'text-nordic-muted hover:text-nordic-dark'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      )}
 
       {/* Grid of properties */}
       {properties.length === 0 ? (
@@ -96,42 +110,28 @@ export function MarketSection({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {properties.map((property, index) => {
-            // Apply exact responsive hiding from code.html for the initial 6 cards if total is 6
-            let responsiveClass = '';
-            if (properties.length === 6) {
-              if (index === 4) {
-                responsiveClass = 'hidden xl:flex';
-              } else if (index === 5) {
-                responsiveClass = 'hidden lg:flex';
-              }
-            }
-
-            return (
-              <PropertyCard
-                key={property.id}
-                property={property}
-                isFavorite={favorites.has(property.id)}
-                onToggleFavorite={onToggleFavorite}
-                onClick={onSelectProperty}
-                className={responsiveClass}
-              />
-            );
-          })}
+          {properties.map((property) => (
+            <PropertyCard
+              key={property.id}
+              property={property}
+              isFavorite={favorites.has(property.id)}
+              onToggleFavorite={(id) => onToggleFavorite(id, property)}
+              onClick={onSelectProperty}
+            />
+          ))}
         </div>
       )}
 
-      {/* Load More Button */}
-      {hasMore && (
-        <div className="mt-12 text-center">
-          <button
-            type="button"
-            onClick={onLoadMore}
-            className="px-8 py-3 bg-white border border-nordic-dark/10 hover:border-mosque hover:text-mosque text-nordic-dark font-medium rounded-lg transition-all hover:shadow-md cursor-pointer"
-          >
-            Load more properties
-          </button>
-        </div>
+      {/* Server-side Pagination */}
+      {pagination && (
+        <Pagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalCount={pagination.totalCount}
+          pageSize={pagination.pageSize}
+          buildHref={pagination.buildHref}
+          onPageNavigate={pagination.onPageNavigate}
+        />
       )}
     </section>
   );

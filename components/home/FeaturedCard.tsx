@@ -4,7 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { Property } from '@/types/property';
 import { Icon } from '@/components/common/Icon';
-import { formatPrice } from '@/data/mockProperties';
+import { formatPrice } from '@/lib/format';
 
 interface FeaturedCardProps {
   property: Property;
