@@ -8,7 +8,7 @@ import { Icon } from '@/components/common/Icon';
 interface FeaturedCollectionsProps {
   properties: Property[];
   favorites: Set<string>;
-  onToggleFavorite: (id: string) => void;
+  onToggleFavorite: (id: string, property?: Property) => void;
   onViewAll?: () => void;
   onSelectProperty?: (property: Property) => void;
 }
@@ -48,7 +48,7 @@ export function FeaturedCollections({
             key={property.id}
             property={property}
             isFavorite={favorites.has(property.id)}
-            onToggleFavorite={onToggleFavorite}
+            onToggleFavorite={(id) => onToggleFavorite(id, property)}
             onClick={onSelectProperty}
           />
         ))}

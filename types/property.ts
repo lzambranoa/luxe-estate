@@ -14,6 +14,7 @@ export type MarketFilter = 'all' | ListingType;
 
 export const DEFAULT_PAGE_SIZE = 6;
 export const DEFAULT_MAX_PRICE = 10000000;
+export const MIN_FEATURED_PROPERTIES = 2;
 
 export interface PropertySpecs {
   beds: number;

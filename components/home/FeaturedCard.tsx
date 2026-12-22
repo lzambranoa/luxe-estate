@@ -26,6 +26,15 @@ export function FeaturedCard({
     }
   };
 
+  const isRent = property.listingType === 'rent';
+  const displayBadge =
+    property.badge ||
+    (property.isExclusive
+      ? 'Exclusive'
+      : property.isNewArrival
+        ? 'New Arrival'
+        : 'Featured');
+
   return (
     <div
       onClick={() => onClick && onClick(property)}
@@ -41,11 +50,9 @@ export function FeaturedCard({
           unoptimized
         />
 
-        {property.badge && (
-          <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-nordic-dark">
-            {property.badge}
-          </div>
-        )}
+        <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-nordic-dark">
+          {displayBadge}
+        </div>
 
         <button
           type="button"
@@ -77,8 +84,11 @@ export function FeaturedCard({
               <span>{property.location}</span>
             </p>
           </div>
-          <span className="text-xl font-semibold text-mosque">
-            {formatPrice(property.price)}
+          <span className="text-xl font-semibold text-mosque whitespace-nowrap">
+            {formatPrice(property.price, property.currency)}
+            {isRent && (
+              <span className="text-sm font-normal text-nordic-muted">/mo</span>
+            )}
           </span>
         </div>
 

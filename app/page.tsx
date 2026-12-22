@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import {
-  getFeaturedProperties,
+  getFeaturedCollection,
   getMarketProperties,
 } from '@/lib/properties';
 import {
@@ -18,14 +18,19 @@ async function HomeContent({ searchParams }: HomePageProps) {
   const resolvedSearchParams = await searchParams;
   const filters = parseHomeSearchParams(resolvedSearchParams);
 
-  const [featuredProperties, marketPage] = await Promise.all([
-    getFeaturedProperties(filters),
+  const [featuredCollection, initialMarketPage] = await Promise.all([
+    getFeaturedCollection(filters),
     getMarketProperties(filters),
   ]);
 
+  const marketPage =
+    featuredCollection.fallbackSlugs.length > 0
+      ? await getMarketProperties(filters, featuredCollection.fallbackSlugs)
+      : initialMarketPage;
+
   return (
     <HomeScreenClient
-      featuredProperties={featuredProperties}
+      featuredProperties={featuredCollection.items}
       marketPage={marketPage}
       filters={{ ...filters, page: marketPage.page }}
     />

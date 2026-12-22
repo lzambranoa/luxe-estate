@@ -1,5 +1,6 @@
 import {
   DEFAULT_MAX_PRICE,
+  MIN_FEATURED_PROPERTIES,
   PaginatedProperties,
   Property,
   PropertyFilters,
@@ -93,9 +94,35 @@ function applySharedFilters<
   return next;
 }
 
-export async function getFeaturedProperties(
+export interface FeaturedCollectionResult {
+  items: Property[];
+  fallbackSlugs: string[];
+}
+
+export function hasRestrictiveFilters(filters: PropertyFilters): boolean {
+  return (
+    filters.category !== 'All' ||
+    filters.q.length > 0 ||
+    filters.minBeds > 0 ||
+    filters.maxPrice < DEFAULT_MAX_PRICE
+  );
+}
+
+function applyExcludeSlugs<
+  T extends {
+    not: (column: string, operator: string, value: string) => T;
+  },
+>(query: T, excludeSlugs: string[]): T {
+  if (excludeSlugs.length === 0) return query;
+  const serialized = excludeSlugs
+    .map((slug) => `"${slug.replace(/"/g, '\\"')}"`)
+    .join(',');
+  return query.not('slug', 'in', `(${serialized})`);
+}
+
+export async function getFeaturedCollection(
   filters: PropertyFilters
-): Promise<Property[]> {
+): Promise<FeaturedCollectionResult> {
   const supabase = createSupabaseServerClient();
 
   let query = supabase
@@ -113,11 +140,54 @@ export async function getFeaturedProperties(
     throw new Error(`Failed to load featured properties: ${error.message}`);
   }
 
-  return ((data ?? []) as PropertyRow[]).map(mapRowToProperty);
+  const featuredItems = ((data ?? []) as PropertyRow[]).map(mapRowToProperty);
+
+  if (
+    hasRestrictiveFilters(filters) ||
+    featuredItems.length >= MIN_FEATURED_PROPERTIES
+  ) {
+    return {
+      items: featuredItems,
+      fallbackSlugs: [],
+    };
+  }
+
+  const needed = MIN_FEATURED_PROPERTIES - featuredItems.length;
+
+  const { data: fallbackData, error: fallbackError } = await supabase
+    .from('properties')
+    .select(PROPERTY_SELECT_COLUMNS)
+    .eq('is_featured', false)
+    .order('price', { ascending: false })
+    .order('id', { ascending: true })
+    .limit(needed);
+
+  if (fallbackError) {
+    throw new Error(
+      `Failed to load fallback featured properties: ${fallbackError.message}`
+    );
+  }
+
+  const fallbackItems = ((fallbackData ?? []) as PropertyRow[]).map(
+    mapRowToProperty
+  );
+
+  return {
+    items: [...featuredItems, ...fallbackItems],
+    fallbackSlugs: fallbackItems.map((item) => item.id),
+  };
+}
+
+export async function getFeaturedProperties(
+  filters: PropertyFilters
+): Promise<Property[]> {
+  const { items } = await getFeaturedCollection(filters);
+  return items;
 }
 
 export async function getMarketProperties(
-  filters: PropertyFilters
+  filters: PropertyFilters,
+  excludeSlugs: string[] = []
 ): Promise<PaginatedProperties> {
   const supabase = createSupabaseServerClient();
   const pageSize = Math.max(1, filters.pageSize);
@@ -130,6 +200,7 @@ export async function getMarketProperties(
     .select(PROPERTY_SELECT_COLUMNS, { count: 'exact' })
     .eq('is_featured', false);
 
+  query = applyExcludeSlugs(query, excludeSlugs);
   query = applySharedFilters(query, filters, true);
 
   const { data, error, count } = await query
@@ -149,6 +220,7 @@ export async function getMarketProperties(
       .select('id', { count: 'exact', head: true })
       .eq('is_featured', false);
 
+    countQuery = applyExcludeSlugs(countQuery, excludeSlugs);
     countQuery = applySharedFilters(countQuery, filters, true);
 
     const { count: exactCount, error: countError } = await countQuery;
@@ -170,6 +242,7 @@ export async function getMarketProperties(
       .select(PROPERTY_SELECT_COLUMNS)
       .eq('is_featured', false);
 
+    fallbackQuery = applyExcludeSlugs(fallbackQuery, excludeSlugs);
     fallbackQuery = applySharedFilters(fallbackQuery, filters, true);
 
     const { data: fallbackData, error: fallbackError } = await fallbackQuery
