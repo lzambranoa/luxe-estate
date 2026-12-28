@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Icon } from './Icon';
 
 interface NavbarProps {
@@ -10,6 +11,13 @@ interface NavbarProps {
   savedCount?: number;
 }
 
+const NAV_ITEMS: Array<{ label: string; href: string }> = [
+  { label: 'Buy', href: '/?type=sale' },
+  { label: 'Rent', href: '/?type=rent' },
+  { label: 'Sell', href: '/' },
+  { label: 'Saved Homes', href: '/' },
+];
+
 export function Navbar({
   activeTab = 'Buy',
   onTabChange,
@@ -17,11 +25,9 @@ export function Navbar({
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems = ['Buy', 'Rent', 'Sell', 'Saved Homes'];
-
   const handleTabClick = (tab: string, e: React.MouseEvent) => {
-    e.preventDefault();
     if (onTabChange) {
+      e.preventDefault();
       onTabChange(tab);
     }
     setMobileMenuOpen(false);
@@ -31,10 +37,12 @@ export function Navbar({
     <nav className="sticky top-0 z-50 bg-background-light/95 backdrop-blur-md border-b border-nordic-dark/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
-          {/* Brand Logo */}
-          <div
-            className="flex-shrink-0 flex items-center gap-2 cursor-pointer"
-            onClick={(e) => handleTabClick('Buy', e)}
+          {/* Brand Logo — always navigates Home */}
+          <Link
+            href="/"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="LuxeEstate Home"
+            className="flex-shrink-0 flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mosque"
           >
             <div className="w-8 h-8 rounded-lg bg-nordic-dark flex items-center justify-center text-white">
               <Icon name="apartment" className="text-lg" />
@@ -42,43 +50,43 @@ export function Navbar({
             <span className="text-xl font-semibold tracking-tight text-nordic-dark">
               LuxeEstate
             </span>
-          </div>
+          </Link>
 
           {/* Desktop Navigation Links */}
           <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => {
-              const isActive = activeTab === item;
+            {NAV_ITEMS.map(({ label, href }) => {
+              const isActive = activeTab === label;
               return (
-                <a
-                  key={item}
-                  href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
-                  onClick={(e) => handleTabClick(item, e)}
+                <Link
+                  key={label}
+                  href={href}
+                  onClick={(e) => handleTabClick(label, e)}
                   className={
                     isActive
                       ? 'text-mosque font-medium text-sm border-b-2 border-mosque px-1 py-1'
                       : 'text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all'
                   }
                 >
-                  {item}
-                  {item === 'Saved Homes' && savedCount > 0 && (
+                  {label}
+                  {label === 'Saved Homes' && savedCount > 0 && (
                     <span className="ml-1.5 px-1.5 py-0.5 text-xs bg-mosque/10 text-mosque rounded-full">
                       {savedCount}
                     </span>
                   )}
-                </a>
+                </Link>
               );
             })}
           </div>
 
           {/* Right Action Icons */}
           <div className="flex items-center space-x-6">
-            <button
-              type="button"
-              aria-label="Search"
+            <Link
+              href="/"
+              aria-label="Search properties"
               className="text-nordic-dark hover:text-mosque transition-colors"
             >
               <Icon name="search" className="text-2xl" />
-            </button>
+            </Link>
 
             <button
               type="button"
@@ -110,6 +118,7 @@ export function Navbar({
             <button
               type="button"
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden text-nordic-dark hover:text-mosque transition-colors"
             >
@@ -126,26 +135,26 @@ export function Navbar({
         }`}
       >
         <div className="px-4 space-y-1">
-          {navItems.map((item) => {
-            const isActive = activeTab === item;
+          {NAV_ITEMS.map(({ label, href }) => {
+            const isActive = activeTab === label;
             return (
-              <a
-                key={item}
-                href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
-                onClick={(e) => handleTabClick(item, e)}
+              <Link
+                key={label}
+                href={href}
+                onClick={(e) => handleTabClick(label, e)}
                 className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
                   isActive
                     ? 'text-mosque bg-mosque/10'
                     : 'text-nordic-dark hover:bg-black/5'
                 }`}
               >
-                {item}
-                {item === 'Saved Homes' && savedCount > 0 && (
+                {label}
+                {label === 'Saved Homes' && savedCount > 0 && (
                   <span className="ml-2 px-2 py-0.5 text-xs bg-mosque text-white rounded-full">
                     {savedCount}
                   </span>
                 )}
-              </a>
+              </Link>
             );
           })}
         </div>

@@ -6,12 +6,27 @@ export type IconName =
   | 'notifications_none'
   | 'tune'
   | 'arrow_forward'
+  | 'arrow_back'
+  | 'chevron_left'
+  | 'chevron_right'
   | 'favorite_border'
   | 'favorite'
   | 'place'
   | 'king_bed'
   | 'bathtub'
   | 'square_foot'
+  | 'directions_car'
+  | 'grid_view'
+  | 'star'
+  | 'chat'
+  | 'call'
+  | 'calendar_today'
+  | 'mail_outline'
+  | 'check_circle'
+  | 'calculate'
+  | 'home'
+  | 'share'
+  | 'open_in_new'
   | 'menu'
   | 'close';
 
@@ -21,7 +36,6 @@ interface IconProps {
 }
 
 export function Icon({ name, className = '' }: IconProps) {
-  // Support both Material Icons font and inline SVG fallback for reliability
   switch (name) {
     case 'apartment':
       return (
@@ -81,6 +95,42 @@ export function Icon({ name, className = '' }: IconProps) {
           aria-hidden="true"
         >
           <path d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" />
+        </svg>
+      );
+    case 'arrow_back':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+        </svg>
+      );
+    case 'chevron_left':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+        </svg>
+      );
+    case 'chevron_right':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
         </svg>
       );
     case 'favorite_border':
@@ -155,6 +205,150 @@ export function Icon({ name, className = '' }: IconProps) {
           <path d="M17.66 17.66l-1.06 1.06-2.12-2.12 1.06-1.06 2.12 2.12zm-3.18-3.18l-1.06 1.06-2.12-2.12 1.06-1.06 2.12 2.12zm-3.18-3.18l-1.06 1.06-2.12-2.12 1.06-1.06 2.12 2.12zm-3.18-3.18l-1.06 1.06-2.12-2.12 1.06-1.06 2.12 2.12zM21.9 3.16a1 1 0 0 0-1.41 0L3.16 20.49a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0L21.9 4.57a1 1 0 0 0 0-1.41z" />
         </svg>
       );
+    case 'directions_car':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
+        </svg>
+      );
+    case 'grid_view':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z" />
+        </svg>
+      );
+    case 'star':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+        </svg>
+      );
+    case 'chat':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z" />
+        </svg>
+      );
+    case 'call':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+        </svg>
+      );
+    case 'calendar_today':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z" />
+        </svg>
+      );
+    case 'mail_outline':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z" />
+        </svg>
+      );
+    case 'check_circle':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+        </svg>
+      );
+    case 'calculate':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5.97 4.06L14.09 6l1.41 1.41L16.91 6l1.06 1.06-1.41 1.41 1.41 1.41-1.06 1.06-1.41-1.4-1.41 1.41-1.06-1.06 1.41-1.41-1.41-1.42zm-6.78.66h5v1.5h-5v-1.5zM11.5 16h-2v2H8v-2H6v-1.5h2v-2h1.5v2h2V16zm6.5 1.25h-5v-1.5h5v1.5zm0-2.5h-5v-1.5h5v1.5z" />
+        </svg>
+      );
+    case 'home':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </svg>
+      );
+    case 'share':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" />
+        </svg>
+      );
+    case 'open_in_new':
+      return (
+        <svg
+          className={`inline-block shrink-0 fill-current ${className}`}
+          viewBox="0 0 24 24"
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        >
+          <path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z" />
+        </svg>
+      );
     case 'menu':
       return (
         <svg
@@ -180,6 +374,6 @@ export function Icon({ name, className = '' }: IconProps) {
         </svg>
       );
     default:
-      return <span className={`material-icons ${className}`}>{name}</span>;
+      return null;
   }
 }

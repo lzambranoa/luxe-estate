@@ -22,8 +22,30 @@ export interface PropertySpecs {
   sqm: number;
 }
 
+export interface PropertyImage {
+  id: string;
+  url: string;
+  alt?: string;
+  sortOrder: number;
+  isCover: boolean;
+}
+
+export interface PropertyAgent {
+  name: string;
+  title: string;
+  avatarUrl?: string;
+  phone?: string;
+  email?: string;
+}
+
+export interface PropertyCoordinates {
+  lat: number;
+  lng: number;
+}
+
 export interface Property {
   id: string;
+  slug: string;
   title: string;
   location: string;
   city: string;
@@ -39,6 +61,16 @@ export interface Property {
   isNewArrival?: boolean;
   isFeatured?: boolean;
   featuredOrder?: number;
+}
+
+export interface PropertyDetail extends Property {
+  images: PropertyImage[];
+  description?: string;
+  garage: number;
+  amenities: string[];
+  coordinates?: PropertyCoordinates;
+  agent?: PropertyAgent;
+  updatedAt?: string;
 }
 
 export interface PropertyFilters {

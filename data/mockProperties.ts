@@ -4,6 +4,7 @@ export const mockProperties: Property[] = [
   // --- FEATURED PROPERTIES ---
   {
     id: 'feat-1',
+    slug: 'the-glass-pavilion-beverly-hills',
     title: 'The Glass Pavilion',
     location: 'Beverly Hills, California',
     city: 'Beverly Hills',
@@ -25,6 +26,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'feat-2',
+    slug: 'azure-heights-penthouse-vancouver',
     title: 'Azure Heights Penthouse',
     location: 'Downtown, Vancouver',
     city: 'Vancouver',
@@ -48,6 +50,7 @@ export const mockProperties: Property[] = [
   // --- MARKET PROPERTIES (INITIAL DISPLAY) ---
   {
     id: 'mkt-1',
+    slug: 'modern-family-home-seattle',
     title: 'Modern Family Home',
     location: '123 Pine St, Seattle',
     city: 'Seattle',
@@ -67,6 +70,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-2',
+    slug: 'urban-loft-portland',
     title: 'Urban Loft',
     location: '456 Elm Ave, Portland',
     city: 'Portland',
@@ -86,6 +90,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-3',
+    slug: 'highland-retreat-bend',
     title: 'Highland Retreat',
     location: '789 Mountain Rd, Bend',
     city: 'Bend',
@@ -105,6 +110,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-4',
+    slug: 'sea-view-penthouse-miami',
     title: 'Sea View Penthouse',
     location: '321 Ocean Dr, Miami',
     city: 'Miami',
@@ -124,6 +130,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-5',
+    slug: 'central-studio-chicago',
     title: 'Central Studio',
     location: '555 Main St, Chicago',
     city: 'Chicago',
@@ -143,6 +150,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-6',
+    slug: 'garden-villa-austin',
     title: 'Garden Villa',
     location: '999 Oak Ln, Austin',
     city: 'Austin',
@@ -164,6 +172,7 @@ export const mockProperties: Property[] = [
   // --- ADDITIONAL MOCK DATA (FOR "LOAD MORE" OR SEARCH TESTING) ---
   {
     id: 'mkt-7',
+    slug: 'bel-air-modern-estate-los-angeles',
     title: 'Bel Air Modern Estate',
     location: '10400 Bellagio Rd, Los Angeles',
     city: 'Los Angeles',
@@ -183,6 +192,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-8',
+    slug: 'soho-designer-loft-new-york',
     title: 'SoHo Designer Loft',
     location: '88 Prince St, New York',
     city: 'New York',
@@ -202,6 +212,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-9',
+    slug: 'malibu-oceanfront-villa-malibu',
     title: 'Malibu Oceanfront Villa',
     location: '33000 Pacific Coast Hwy, Malibu',
     city: 'Malibu',
@@ -221,6 +232,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-10',
+    slug: 'tribeca-cast-iron-loft-new-york',
     title: 'Tribeca Cast Iron Loft',
     location: '72 Franklin St, New York',
     city: 'New York',
@@ -240,6 +252,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-11',
+    slug: 'aspen-mountain-chalet-aspen',
     title: 'Aspen Mountain Chalet',
     location: '450 Red Mountain Rd, Aspen',
     city: 'Aspen',
@@ -259,6 +272,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-12',
+    slug: 'dumbo-panoramic-studio-new-york',
     title: 'DUMBO Panoramic Studio',
     location: '20 Jay St, Brooklyn',
     city: 'New York',
@@ -278,6 +292,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-13',
+    slug: 'the-skyline-penthouse-san-francisco',
     title: 'The Skyline Penthouse',
     location: '181 Fremont St, San Francisco',
     city: 'San Francisco',
@@ -297,6 +312,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-14',
+    slug: 'sonoran-desert-modern-sanctuary-scottsdale',
     title: 'Sonoran Desert Modern Sanctuary',
     location: '9820 E Whisper Rock Trl, Scottsdale',
     city: 'Scottsdale',
@@ -316,6 +332,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-15',
+    slug: 'waikiki-palms-residence-honolulu',
     title: 'Waikiki Palms Residence',
     location: '2161 Kalia Rd, Honolulu',
     city: 'Honolulu',
@@ -335,6 +352,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-16',
+    slug: 'beacon-hill-classic-residence-boston',
     title: 'Beacon Hill Classic Residence',
     location: '74 Mt Vernon St, Boston',
     city: 'Boston',
@@ -354,6 +372,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-17',
+    slug: 'brickell-bay-terrace-penthouse-miami',
     title: 'Brickell Bay Terrace Penthouse',
     location: '1421 Brickell Ave, Miami',
     city: 'Miami',
@@ -373,6 +392,7 @@ export const mockProperties: Property[] = [
   },
   {
     id: 'mkt-18',
+    slug: 'la-jolla-coastal-villa-san-diego',
     title: 'La Jolla Coastal Villa',
     location: '5710 Chelsea Ave, San Diego',
     city: 'San Diego',

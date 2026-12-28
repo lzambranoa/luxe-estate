@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Property } from '@/types/property';
 import { Icon } from '@/components/common/Icon';
 import { formatPrice } from '@/lib/format';
@@ -22,6 +23,7 @@ export function PropertyCard({
   className = '',
 }: PropertyCardProps) {
   const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     if (onToggleFavorite) {
       onToggleFavorite(property.id);
@@ -31,9 +33,10 @@ export function PropertyCard({
   const isRent = property.listingType === 'rent';
 
   return (
-    <article
+    <Link
+      href={`/properties/${property.slug}`}
       onClick={() => onClick && onClick(property)}
-      className={`bg-white rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group cursor-pointer h-full flex flex-col ${className}`}
+      className={`bg-white rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group h-full flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mosque ${className}`}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <Image
@@ -42,6 +45,7 @@ export function PropertyCard({
           src={property.imageUrl}
           width={600}
           height={450}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
           unoptimized
         />
 
@@ -49,7 +53,7 @@ export function PropertyCard({
           type="button"
           aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
           onClick={handleFavoriteClick}
-          className={`absolute top-3 right-3 p-2 rounded-full transition-colors ${
+          className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-colors ${
             isFavorite
               ? 'bg-white text-red-500 shadow-md'
               : 'bg-white/90 text-nordic-dark hover:bg-mosque hover:text-white'
@@ -73,18 +77,18 @@ export function PropertyCard({
       <div className="p-4 flex flex-col flex-grow">
         <div className="flex justify-between items-baseline mb-2">
           <h3 className="font-bold text-lg text-nordic-dark">
-            {formatPrice(property.price)}
+            {formatPrice(property.price, property.currency)}
             {isRent && (
               <span className="text-sm font-normal text-nordic-muted">/mo</span>
             )}
           </h3>
         </div>
 
-        <h4 className="text-nordic-dark font-medium truncate mb-1">
+        <h4 className="text-nordic-dark font-medium truncate mb-1 group-hover:text-mosque transition-colors">
           {property.title}
         </h4>
 
-        <p className="text-nordic-muted text-xs mb-4">{property.location}</p>
+        <p className="text-nordic-muted text-xs mb-4 truncate">{property.location}</p>
 
         <div className="mt-auto flex items-center justify-between pt-3 border-t border-gray-100">
           <div className="flex items-center gap-1 text-nordic-muted text-xs">
@@ -103,6 +107,6 @@ export function PropertyCard({
           </div>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }

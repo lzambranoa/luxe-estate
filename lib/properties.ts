@@ -1,9 +1,13 @@
+import 'server-only';
+
 import {
   DEFAULT_MAX_PRICE,
   MIN_FEATURED_PROPERTIES,
   PaginatedProperties,
   Property,
+  PropertyDetail,
   PropertyFilters,
+  PropertyImage,
   PropertyType,
 } from '@/types/property';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -30,13 +34,33 @@ export interface PropertyRow {
   is_new_arrival: boolean;
   is_featured: boolean;
   featured_order: number | null;
+  description?: string | null;
+  garage?: number | null;
+  amenities?: string[] | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  agent_name?: string | null;
+  agent_title?: string | null;
+  agent_avatar_url?: string | null;
+  agent_phone?: string | null;
+  agent_email?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+interface PropertyImageRow {
+  id: number;
+  property_id: number;
+  url: string;
+  alt: string | null;
+  sort_order: number;
+  is_cover: boolean;
 }
 
 export function mapRowToProperty(row: PropertyRow): Property {
   return {
     id: row.slug,
+    slug: row.slug,
     title: row.title,
     location: row.location,
     city: row.city,
@@ -61,6 +85,9 @@ export function mapRowToProperty(row: PropertyRow): Property {
 
 const PROPERTY_SELECT_COLUMNS =
   'id, slug, title, location, city, price, currency, listing_type, property_type, beds, baths, sqm, image_url, image_alt, badge, is_exclusive, is_new_arrival, is_featured, featured_order, created_at, updated_at';
+
+const PROPERTY_DETAIL_SELECT_COLUMNS =
+  `${PROPERTY_SELECT_COLUMNS}, description, garage, amenities, latitude, longitude, agent_name, agent_title, agent_avatar_url, agent_phone, agent_email`;
 
 function applySharedFilters<
   T extends {
@@ -271,4 +298,113 @@ export async function getMarketProperties(
     pageSize,
     totalPages,
   };
+}
+
+export async function getPropertyBySlug(
+  slug: string
+): Promise<PropertyDetail | null> {
+  const normalizedSlug = slug.trim().toLowerCase();
+  if (!normalizedSlug || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(normalizedSlug)) {
+    return null;
+  }
+
+  const supabase = createSupabaseServerClient();
+
+  const { data: propertyData, error: propertyError } = await supabase
+    .from('properties')
+    .select(PROPERTY_DETAIL_SELECT_COLUMNS)
+    .eq('slug', normalizedSlug)
+    .maybeSingle();
+
+  if (propertyError) {
+    throw new Error(`Failed to load property detail: ${propertyError.message}`);
+  }
+
+  if (!propertyData) {
+    return null;
+  }
+
+  const row = propertyData as PropertyRow;
+
+  const { data: imageData, error: imageError } = await supabase
+    .from('property_images')
+    .select('id, property_id, url, alt, sort_order, is_cover')
+    .eq('property_id', row.id)
+    .order('is_cover', { ascending: false })
+    .order('sort_order', { ascending: true })
+    .order('id', { ascending: true });
+
+  if (imageError) {
+    throw new Error(`Failed to load property images: ${imageError.message}`);
+  }
+
+  const galleryImages: PropertyImage[] = (
+    (imageData ?? []) as PropertyImageRow[]
+  ).map((img) => ({
+    id: String(img.id),
+    url: img.url,
+    alt: img.alt ?? undefined,
+    sortOrder: img.sort_order,
+    isCover: img.is_cover,
+  }));
+
+  const images: PropertyImage[] =
+    galleryImages.length > 0
+      ? galleryImages
+      : [
+          {
+            id: `cover-${row.id}`,
+            url: row.image_url,
+            alt: row.image_alt ?? row.title,
+            sortOrder: 0,
+            isCover: true,
+          },
+        ];
+
+  const base = mapRowToProperty(row);
+  const hasCoords =
+    typeof row.latitude === 'number' && typeof row.longitude === 'number';
+
+  return {
+    ...base,
+    images,
+    description: row.description ?? undefined,
+    garage: Number(row.garage ?? 0),
+    amenities: Array.isArray(row.amenities) ? row.amenities : [],
+    coordinates: hasCoords
+      ? { lat: row.latitude as number, lng: row.longitude as number }
+      : undefined,
+    agent: row.agent_name
+      ? {
+          name: row.agent_name,
+          title: row.agent_title ?? 'Luxury Property Advisor',
+          avatarUrl: row.agent_avatar_url ?? undefined,
+          phone: row.agent_phone ?? undefined,
+          email: row.agent_email ?? undefined,
+        }
+      : undefined,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function getAllPropertySlugs(): Promise<
+  Array<{ slug: string; updatedAt: string }>
+> {
+  const supabase = createSupabaseServerClient();
+
+  const { data, error } = await supabase
+    .from('properties')
+    .select('slug, updated_at')
+    .order('id', { ascending: true });
+
+  if (error) {
+    throw new Error(`Failed to load property slugs: ${error.message}`);
+  }
+
+  return ((data ?? []) as Array<{ slug: string; updated_at: string }>).map(
+    (row) => ({
+      slug: row.slug,
+      updatedAt: row.updated_at,
+    })
+  );
 }
