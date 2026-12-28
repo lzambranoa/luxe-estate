@@ -40,3 +40,56 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Dual-handle range slider used in SearchFiltersModal */
+.luxe-dual-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.luxe-dual-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+
+.luxe-dual-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  height: 22px;
+  width: 22px;
+  margin-top: -9px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #006655;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.luxe-dual-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.luxe-dual-range::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+
+.luxe-dual-range::-moz-range-thumb {
+  pointer-events: auto;
+  height: 22px;
+  width: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #006655;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.luxe-dual-range::-moz-range-thumb:hover {
+  transform: scale(1.1);
+}

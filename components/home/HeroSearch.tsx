@@ -10,6 +10,7 @@ interface HeroSearchProps {
   selectedCategory: string;
   onSelectCategory: (category: string) => void;
   onToggleFilters?: () => void;
+  activeFiltersCount?: number;
 }
 
 const CATEGORIES = ['All', 'House', 'Apartment', 'Villa', 'Penthouse'];
@@ -21,6 +22,7 @@ export function HeroSearch({
   selectedCategory,
   onSelectCategory,
   onToggleFilters,
+  activeFiltersCount = 0,
 }: HeroSearchProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,10 +91,19 @@ export function HeroSearch({
           <button
             type="button"
             onClick={onToggleFilters}
-            className="whitespace-nowrap flex items-center gap-1 px-4 py-2 rounded-full text-nordic-dark font-medium text-sm hover:bg-black/5 transition-colors cursor-pointer"
+            className={`whitespace-nowrap flex items-center gap-1.5 px-4 py-2 rounded-full font-medium text-sm transition-colors cursor-pointer ${
+              activeFiltersCount > 0
+                ? 'bg-mosque/10 text-mosque border border-mosque/30 hover:bg-mosque/15'
+                : 'text-nordic-dark hover:bg-black/5'
+            }`}
           >
             <Icon name="tune" className="text-base" />
             <span>Filters</span>
+            {activeFiltersCount > 0 && (
+              <span className="ml-0.5 min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-mosque text-white text-[11px] font-semibold">
+                {activeFiltersCount}
+              </span>
+            )}
           </button>
         </div>
       </div>

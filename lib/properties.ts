@@ -1,7 +1,9 @@
 import 'server-only';
 
 import {
+  AMENITY_FILTERS,
   DEFAULT_MAX_PRICE,
+  DEFAULT_MIN_PRICE,
   MIN_FEATURED_PROPERTIES,
   PaginatedProperties,
   Property,
@@ -95,6 +97,7 @@ function applySharedFilters<
     gte: (column: string, value: number) => T;
     lte: (column: string, value: number) => T;
     or: (filters: string) => T;
+    overlaps: (column: string, value: readonly string[]) => T;
   },
 >(query: T, filters: PropertyFilters, includeListingType: boolean): T {
   let next = query;
@@ -108,6 +111,12 @@ function applySharedFilters<
   if (filters.minBeds > 0) {
     next = next.gte('beds', filters.minBeds);
   }
+  if (filters.minBaths > 0) {
+    next = next.gte('baths', filters.minBaths);
+  }
+  if (filters.minPrice > DEFAULT_MIN_PRICE) {
+    next = next.gte('price', filters.minPrice);
+  }
   if (filters.maxPrice < DEFAULT_MAX_PRICE) {
     next = next.lte('price', filters.maxPrice);
   }
@@ -116,6 +125,19 @@ function applySharedFilters<
     next = next.or(
       `title.ilike.${pattern},location.ilike.${pattern},city.ilike.${pattern}`
     );
+  }
+  for (const amenityKey of filters.amenities) {
+    const definition = AMENITY_FILTERS.find((item) => item.key === amenityKey);
+    if (!definition) continue;
+
+    if (amenityKey === 'parking') {
+      const arrayLiteral = definition.matches
+        .map((label) => `"${label.replace(/"/g, '\\"')}"`)
+        .join(',');
+      next = next.or(`garage.gt.0,amenities.ov.{${arrayLiteral}}`);
+    } else {
+      next = next.overlaps('amenities', definition.matches);
+    }
   }
 
   return next;
@@ -131,8 +153,47 @@ export function hasRestrictiveFilters(filters: PropertyFilters): boolean {
     filters.category !== 'All' ||
     filters.q.length > 0 ||
     filters.minBeds > 0 ||
-    filters.maxPrice < DEFAULT_MAX_PRICE
+    filters.minBaths > 0 ||
+    filters.minPrice > DEFAULT_MIN_PRICE ||
+    filters.maxPrice < DEFAULT_MAX_PRICE ||
+    filters.amenities.length > 0
   );
+}
+
+export async function countMatchingProperties(
+  filters: PropertyFilters
+): Promise<number> {
+  const supabase = createSupabaseServerClient();
+
+  let featuredQuery = supabase
+    .from('properties')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_featured', true);
+  featuredQuery = applySharedFilters(featuredQuery, filters, false);
+
+  let marketQuery = supabase
+    .from('properties')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_featured', false);
+  marketQuery = applySharedFilters(marketQuery, filters, true);
+
+  const [featuredRes, marketRes] = await Promise.all([
+    featuredQuery,
+    marketQuery,
+  ]);
+
+  if (featuredRes.error) {
+    throw new Error(
+      `Failed to count featured properties: ${featuredRes.error.message}`
+    );
+  }
+  if (marketRes.error) {
+    throw new Error(
+      `Failed to count market properties: ${marketRes.error.message}`
+    );
+  }
+
+  return (featuredRes.count ?? 0) + (marketRes.count ?? 0);
 }
 
 function applyExcludeSlugs<

@@ -3,17 +3,25 @@
 import React, { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  AMENITY_FILTERS,
   DEFAULT_MAX_PRICE,
+  DEFAULT_MIN_PRICE,
   MarketFilter,
   PaginatedProperties,
   Property,
   PropertyFilters,
 } from '@/types/property';
-import { buildHomeHref } from '@/lib/propertyParams';
+import {
+  buildHomeHref,
+  countActiveModalFilters,
+  formatCompactPrice,
+} from '@/lib/propertyParams';
 import { Navbar } from '@/components/common/Navbar';
 import { HeroSearch } from '@/components/home/HeroSearch';
+import { SearchFiltersModal } from '@/components/home/SearchFiltersModal';
 import { FeaturedCollections } from '@/components/home/FeaturedCollections';
 import { MarketSection } from '@/components/home/MarketSection';
+import { Icon } from '@/components/common/Icon';
 
 interface HomeScreenClientProps {
   featuredProperties: Property[];
@@ -29,10 +37,11 @@ export function HomeScreenClient({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const [viewMode, setViewMode] = useState<'browse' | 'saved' | 'sell'>('browse');
+  const [viewMode, setViewMode] = useState<'browse' | 'saved' | 'sell'>(
+    'browse'
+  );
   const [searchDraft, setSearchDraft] = useState<string | null>(null);
-  const [showFiltersPanel, setShowFiltersPanel] = useState<boolean>(false);
-  const [priceDraft, setPriceDraft] = useState<number | null>(null);
+  const [showFiltersModal, setShowFiltersModal] = useState<boolean>(false);
 
   // Saved homes kept in client state until Auth + favorites table exist.
   const [savedMap, setSavedMap] = useState<Map<string, Property>>(new Map());
@@ -48,7 +57,7 @@ export function HomeScreenClient({
           : 'Buy';
 
   const currentSearchValue = searchDraft ?? filters.q;
-  const currentPriceValue = priceDraft ?? filters.maxPrice;
+  const activeFiltersCount = countActiveModalFilters(filters);
 
   const navigateWithFilters = (
     next: Partial<PropertyFilters>,
@@ -114,9 +123,16 @@ export function HomeScreenClient({
     navigateWithFilters({ q: trimmed });
   };
 
+  const handleApplyModalFilters = (next: PropertyFilters) => {
+    setSearchDraft(null);
+    setShowFiltersModal(false);
+    setViewMode('browse');
+    navigateWithFilters(next, true);
+  };
+
   const handleResetFilters = () => {
     setSearchDraft(null);
-    setPriceDraft(null);
+    setShowFiltersModal(false);
     setViewMode('browse');
     startTransition(() => {
       router.push('/', { scroll: false });
@@ -127,6 +143,61 @@ export function HomeScreenClient({
     const el = document.getElementById('market-section');
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  const activeChips: Array<{ key: string; label: string; onRemove: () => void }> =
+    [];
+
+  if (filters.q) {
+    activeChips.push({
+      key: 'q',
+      label: `"${filters.q}"`,
+      onRemove: () => {
+        setSearchDraft(null);
+        navigateWithFilters({ q: '' });
+      },
+    });
+  }
+  if (filters.minPrice > DEFAULT_MIN_PRICE || filters.maxPrice < DEFAULT_MAX_PRICE) {
+    activeChips.push({
+      key: 'price',
+      label: `${formatCompactPrice(filters.minPrice)} – ${
+        filters.maxPrice >= DEFAULT_MAX_PRICE
+          ? `${formatCompactPrice(DEFAULT_MAX_PRICE)}+`
+          : formatCompactPrice(filters.maxPrice)
+      }`,
+      onRemove: () =>
+        navigateWithFilters({
+          minPrice: DEFAULT_MIN_PRICE,
+          maxPrice: DEFAULT_MAX_PRICE,
+        }),
+    });
+  }
+  if (filters.minBeds > 0) {
+    activeChips.push({
+      key: 'beds',
+      label: `${filters.minBeds}+ Beds`,
+      onRemove: () => navigateWithFilters({ minBeds: 0 }),
+    });
+  }
+  if (filters.minBaths > 0) {
+    activeChips.push({
+      key: 'baths',
+      label: `${filters.minBaths}+ Baths`,
+      onRemove: () => navigateWithFilters({ minBaths: 0 }),
+    });
+  }
+  for (const amenityKey of filters.amenities) {
+    const def = AMENITY_FILTERS.find((item) => item.key === amenityKey);
+    if (!def) continue;
+    activeChips.push({
+      key: `amenity-${amenityKey}`,
+      label: def.label,
+      onRemove: () =>
+        navigateWithFilters({
+          amenities: filters.amenities.filter((item) => item !== amenityKey),
+        }),
+    });
+  }
 
   const isSavedView = navTab === 'Saved Homes';
   const displayedMarket = isSavedView
@@ -151,82 +222,31 @@ export function HomeScreenClient({
           onSearchSubmit={handleSearchSubmit}
           selectedCategory={filters.category}
           onSelectCategory={handleCategoryChange}
-          onToggleFilters={() => setShowFiltersPanel((prev) => !prev)}
+          onToggleFilters={() => setShowFiltersModal(true)}
+          activeFiltersCount={activeFiltersCount}
         />
 
-        {/* Collapsible Advanced Filters Drawer */}
-        {showFiltersPanel && (
-          <div className="max-w-2xl mx-auto mb-10 p-6 bg-white rounded-2xl shadow-soft border border-nordic-dark/10 transition-all">
-            <div className="flex items-center justify-between mb-4 pb-2 border-b border-nordic-dark/5">
-              <h3 className="font-medium text-nordic-dark text-base">
-                Refine Search
-              </h3>
+        {/* Active filter summary chips */}
+        {!isSavedView && activeChips.length > 0 && (
+          <div className="max-w-4xl mx-auto mb-10 flex flex-wrap items-center justify-center gap-2">
+            {activeChips.map((chip) => (
               <button
+                key={chip.key}
                 type="button"
-                onClick={handleResetFilters}
-                className="text-xs text-mosque hover:underline font-medium cursor-pointer"
+                onClick={chip.onRemove}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-mosque/25 text-xs font-medium text-nordic-dark hover:border-mosque hover:text-mosque transition-colors cursor-pointer"
               >
-                Reset All
+                <span>{chip.label}</span>
+                <Icon name="close" className="text-sm text-nordic-muted" />
               </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-2">
-                  Min Bedrooms:{' '}
-                  {filters.minBeds === 0 ? 'Any' : `${filters.minBeds}+ Beds`}
-                </label>
-                <div className="flex gap-2">
-                  {[0, 1, 2, 3, 4].map((num) => (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => navigateWithFilters({ minBeds: num })}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                        filters.minBeds === num
-                          ? 'bg-mosque text-white border-mosque'
-                          : 'bg-clear-day text-nordic-dark border-nordic-dark/10 hover:border-mosque'
-                      }`}
-                    >
-                      {num === 0 ? 'Any' : `${num}+`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-2">
-                  Max Price:{' '}
-                  {currentPriceValue >= DEFAULT_MAX_PRICE
-                    ? 'No limit'
-                    : `$${(currentPriceValue / 1000).toLocaleString('en-US')}k`}
-                </label>
-                <input
-                  type="range"
-                  min="50000"
-                  max={DEFAULT_MAX_PRICE}
-                  step="50000"
-                  value={currentPriceValue}
-                  onChange={(e) => setPriceDraft(Number(e.target.value))}
-                  onMouseUp={() => {
-                    const nextMax = currentPriceValue;
-                    setPriceDraft(null);
-                    navigateWithFilters({ maxPrice: nextMax });
-                  }}
-                  onTouchEnd={() => {
-                    const nextMax = currentPriceValue;
-                    setPriceDraft(null);
-                    navigateWithFilters({ maxPrice: nextMax });
-                  }}
-                  onKeyUp={() => {
-                    const nextMax = currentPriceValue;
-                    setPriceDraft(null);
-                    navigateWithFilters({ maxPrice: nextMax });
-                  }}
-                  className="w-full accent-mosque"
-                />
-              </div>
-            </div>
+            ))}
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="px-2 py-1 text-xs font-medium text-mosque hover:underline cursor-pointer"
+            >
+              Clear all
+            </button>
           </div>
         )}
 
@@ -284,8 +304,32 @@ export function HomeScreenClient({
                   }
             }
           />
+
+          {!isSavedView &&
+            displayedMarket.length === 0 &&
+            activeFiltersCount > 0 && (
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-mosque text-white text-sm font-medium hover:bg-[#005544] transition-colors cursor-pointer"
+                >
+                  Clear all filters
+                </button>
+              </div>
+            )}
         </div>
       </main>
+
+      {/* Search Filters Modal */}
+      {showFiltersModal && (
+        <SearchFiltersModal
+          initialFilters={filters}
+          onClose={() => setShowFiltersModal(false)}
+          onApply={handleApplyModalFilters}
+          onClearAll={handleResetFilters}
+        />
+      )}
     </div>
   );
 }
