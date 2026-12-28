@@ -31,14 +31,11 @@ export default function PropertyMap({
       zoomControl: true,
     });
 
-    L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-      {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        maxZoom: 19,
-      }
-    ).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+    }).addTo(map);
 
     const markerIcon = L.divIcon({
       className: 'luxe-leaflet-marker',
@@ -69,7 +66,12 @@ export default function PropertyMap({
 
     marker.bindPopup(popupContent);
 
+    const frame = window.requestAnimationFrame(() => {
+      map.invalidateSize();
+    });
+
     return () => {
+      window.cancelAnimationFrame(frame);
       map.remove();
     };
   }, [lat, lng, title, location]);
@@ -85,14 +87,14 @@ export default function PropertyMap({
       <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-clear-day">
         <div
           ref={containerRef}
-          className="w-full h-full z-0"
+          className="luxe-leaflet-map w-full h-full z-0"
           aria-label={`Interactive map showing ${location}`}
         />
         <a
           href={externalMapUrl}
           target="_blank"
           rel="noreferrer"
-          className="absolute bottom-2 right-2 z-[400] bg-white/95 backdrop-blur text-xs font-medium px-2.5 py-1.5 rounded-md shadow-sm text-nordic-dark hover:text-mosque transition-colors flex items-center gap-1"
+          className="absolute top-2.5 right-2.5 z-[400] bg-white/95 backdrop-blur text-xs font-medium px-2.5 py-1.5 rounded-md shadow-sm border border-nordic-dark/10 text-nordic-dark hover:text-mosque transition-colors flex items-center gap-1"
         >
           <span>View on Map</span>
           <Icon name="open_in_new" className="text-xs" />

@@ -93,3 +93,8 @@ body {
 .luxe-dual-range::-moz-range-thumb:hover {
   transform: scale(1.1);
 }
+
+/* Soft Nordic tone for OpenStreetMap tiles without affecting marker/UI */
+.luxe-leaflet-map .leaflet-tile-pane {
+  filter: saturate(0.75) contrast(0.96) brightness(1.02);
+}
