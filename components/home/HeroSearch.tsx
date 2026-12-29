@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
+import { translatePropertyType } from '@/lib/i18n/dictionaries';
 
 interface HeroSearchProps {
   searchQuery: string;
@@ -24,6 +26,8 @@ export function HeroSearch({
   onToggleFilters,
   activeFiltersCount = 0,
 }: HeroSearchProps) {
+  const { dict } = useI18n();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (onSearchSubmit) {
@@ -36,9 +40,11 @@ export function HeroSearch({
       <div className="max-w-3xl mx-auto text-center space-y-8">
         {/* Main Hero Title */}
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-light text-nordic-dark leading-tight">
-          Find your{' '}
+          {dict.hero.titlePrefix}{' '}
           <span className="relative inline-block">
-            <span className="relative z-10 font-medium">sanctuary</span>
+            <span className="relative z-10 font-medium">
+              {dict.hero.titleHighlight}
+            </span>
             <span className="absolute bottom-2 left-0 w-full h-3 bg-mosque/20 -rotate-1 z-0" />
           </span>
           .
@@ -54,7 +60,7 @@ export function HeroSearch({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search by city, neighborhood, or address..."
+            placeholder={dict.hero.searchPlaceholder}
             className="block w-full pl-12 pr-28 sm:pr-32 py-4 rounded-xl border-none bg-white text-nordic-dark shadow-soft placeholder-nordic-muted/60 focus:ring-2 focus:ring-mosque focus:bg-white transition-all text-lg outline-none"
           />
 
@@ -62,7 +68,7 @@ export function HeroSearch({
             type="submit"
             className="absolute inset-y-2 right-2 px-6 bg-mosque hover:bg-mosque/90 text-white font-medium rounded-lg transition-colors flex items-center justify-center shadow-lg shadow-mosque/20 cursor-pointer"
           >
-            Search
+            {dict.hero.searchButton}
           </button>
         </form>
 
@@ -70,6 +76,10 @@ export function HeroSearch({
         <div className="flex items-center justify-center gap-3 overflow-x-auto hide-scroll py-2 px-4 -mx-4">
           {CATEGORIES.map((category) => {
             const isSelected = selectedCategory === category;
+            const label =
+              category === 'All'
+                ? dict.hero.allCategory
+                : translatePropertyType(dict, category);
             return (
               <button
                 key={category}
@@ -81,7 +91,7 @@ export function HeroSearch({
                     : 'bg-white border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 hover:bg-mosque/5'
                 }`}
               >
-                {category}
+                {label}
               </button>
             );
           })}
@@ -98,7 +108,7 @@ export function HeroSearch({
             }`}
           >
             <Icon name="tune" className="text-base" />
-            <span>Filters</span>
+            <span>{dict.hero.filtersButton}</span>
             {activeFiltersCount > 0 && (
               <span className="ml-0.5 min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-mosque text-white text-[11px] font-semibold">
                 {activeFiltersCount}

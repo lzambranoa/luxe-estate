@@ -15,6 +15,11 @@ import {
   formatCompactPrice,
 } from '@/lib/propertyParams';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
+import {
+  formatMessage,
+  translatePropertyType,
+} from '@/lib/i18n/dictionaries';
 
 interface SearchFiltersModalProps {
   initialFilters: PropertyFilters;
@@ -37,12 +42,13 @@ export function SearchFiltersModal({
   onApply,
   onClearAll,
 }: SearchFiltersModalProps) {
+  const { dict, intlLocale } = useI18n();
   const [draft, setDraft] = useState<PropertyFilters>(initialFilters);
   const [minPriceText, setMinPriceText] = useState<string>(
-    initialFilters.minPrice.toLocaleString('en-US')
+    initialFilters.minPrice.toLocaleString(intlLocale)
   );
   const [maxPriceText, setMaxPriceText] = useState<string>(
-    initialFilters.maxPrice.toLocaleString('en-US')
+    initialFilters.maxPrice.toLocaleString(intlLocale)
   );
   const [matchCount, setMatchCount] = useState<number | null>(null);
   const [isCounting, setIsCounting] = useState(false);
@@ -114,7 +120,7 @@ export function SearchFiltersModal({
   const rangeSummary =
     draft.minPrice === DEFAULT_MIN_PRICE &&
     draft.maxPrice === DEFAULT_MAX_PRICE
-      ? 'Any Price'
+      ? dict.filters.anyPrice
       : `${formatCompactPrice(draft.minPrice)} – ${
           draft.maxPrice >= DEFAULT_MAX_PRICE
             ? `${formatCompactPrice(DEFAULT_MAX_PRICE)}+`
@@ -124,13 +130,13 @@ export function SearchFiltersModal({
   const updateMinPrice = (rawValue: number) => {
     const clamped = Math.min(rawValue, draft.maxPrice);
     setDraft((prev) => ({ ...prev, minPrice: clamped }));
-    setMinPriceText(clamped.toLocaleString('en-US'));
+    setMinPriceText(clamped.toLocaleString(intlLocale));
   };
 
   const updateMaxPrice = (rawValue: number) => {
     const clamped = Math.max(rawValue, draft.minPrice);
     setDraft((prev) => ({ ...prev, maxPrice: clamped }));
-    setMaxPriceText(clamped.toLocaleString('en-US'));
+    setMaxPriceText(clamped.toLocaleString(intlLocale));
   };
 
   const toggleAmenity = (key: AmenityFilterKey) => {
@@ -158,8 +164,8 @@ export function SearchFiltersModal({
       amenities: [],
     };
     setDraft(reset);
-    setMinPriceText(DEFAULT_MIN_PRICE.toLocaleString('en-US'));
-    setMaxPriceText(DEFAULT_MAX_PRICE.toLocaleString('en-US'));
+    setMinPriceText(DEFAULT_MIN_PRICE.toLocaleString(intlLocale));
+    setMaxPriceText(DEFAULT_MAX_PRICE.toLocaleString(intlLocale));
     onClearAll();
   };
 
@@ -172,10 +178,14 @@ export function SearchFiltersModal({
   };
 
   const countLabel = isCounting
-    ? 'Show Homes'
-    : matchCount !== null
-      ? `Show ${matchCount} ${matchCount === 1 ? 'Home' : 'Homes'}`
-      : 'Show Homes';
+    ? dict.filters.showHomesFallback
+    : matchCount === 1
+      ? dict.filters.showOneHome
+      : matchCount !== null
+        ? formatMessage(dict.filters.showHomes, { count: matchCount })
+        : dict.filters.showHomesFallback;
+
+  const amenityLabels = dict.enums.amenities as Record<string, string>;
 
   return (
     <div
@@ -199,12 +209,12 @@ export function SearchFiltersModal({
             id="filters-modal-title"
             className="text-2xl font-semibold tracking-tight text-nordic-dark"
           >
-            Filters
+            {dict.filters.title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close filters"
+            aria-label={dict.filters.closeAria}
             className="p-2 rounded-full hover:bg-gray-100 transition-colors text-nordic-muted hover:text-nordic-dark cursor-pointer"
           >
             <Icon name="close" className="text-2xl" />
@@ -219,7 +229,7 @@ export function SearchFiltersModal({
               htmlFor="filter-location-input"
               className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-3"
             >
-              Location
+              {dict.filters.location}
             </label>
             <div className="relative group">
               <Icon
@@ -233,7 +243,7 @@ export function SearchFiltersModal({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, q: e.target.value }))
                 }
-                placeholder="City, neighborhood, or address"
+                placeholder={dict.filters.locationPlaceholder}
                 className="w-full pl-12 pr-4 py-3 bg-clear-day/70 border border-transparent rounded-lg text-nordic-dark placeholder:text-nordic-muted/60 focus:outline-none focus:ring-2 focus:ring-mosque focus:bg-white transition-all shadow-sm"
               />
             </div>
@@ -243,7 +253,7 @@ export function SearchFiltersModal({
           <section>
             <div className="flex justify-between items-end mb-4">
               <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider">
-                Price Range
+                {dict.filters.priceRange}
               </label>
               <span className="text-sm font-medium text-mosque">
                 {rangeSummary}
@@ -264,7 +274,7 @@ export function SearchFiltersModal({
 
               <input
                 type="range"
-                aria-label="Minimum price"
+                aria-label={dict.filters.minPriceAria}
                 min={DEFAULT_MIN_PRICE}
                 max={DEFAULT_MAX_PRICE}
                 step={PRICE_STEP}
@@ -274,7 +284,7 @@ export function SearchFiltersModal({
               />
               <input
                 type="range"
-                aria-label="Maximum price"
+                aria-label={dict.filters.maxPriceAria}
                 min={DEFAULT_MIN_PRICE}
                 max={DEFAULT_MAX_PRICE}
                 step={PRICE_STEP}
@@ -291,7 +301,7 @@ export function SearchFiltersModal({
                   htmlFor="filter-min-price"
                   className="block text-[10px] text-nordic-muted uppercase font-medium mb-1"
                 >
-                  Min Price
+                  {dict.filters.minPrice}
                 </label>
                 <div className="flex items-center">
                   <span className="text-nordic-muted/70 mr-1 text-sm">$</span>
@@ -312,7 +322,7 @@ export function SearchFiltersModal({
                       }));
                     }}
                     onBlur={() =>
-                      setMinPriceText(draft.minPrice.toLocaleString('en-US'))
+                      setMinPriceText(draft.minPrice.toLocaleString(intlLocale))
                     }
                     className="w-full bg-transparent border-0 p-0 text-nordic-dark font-medium focus:outline-none text-sm"
                   />
@@ -324,7 +334,7 @@ export function SearchFiltersModal({
                   htmlFor="filter-max-price"
                   className="block text-[10px] text-nordic-muted uppercase font-medium mb-1"
                 >
-                  Max Price
+                  {dict.filters.maxPrice}
                 </label>
                 <div className="flex items-center">
                   <span className="text-nordic-muted/70 mr-1 text-sm">$</span>
@@ -345,7 +355,7 @@ export function SearchFiltersModal({
                       }));
                     }}
                     onBlur={() =>
-                      setMaxPriceText(draft.maxPrice.toLocaleString('en-US'))
+                      setMaxPriceText(draft.maxPrice.toLocaleString(intlLocale))
                     }
                     className="w-full bg-transparent border-0 p-0 text-nordic-dark font-medium focus:outline-none text-sm"
                   />
@@ -361,7 +371,7 @@ export function SearchFiltersModal({
                 htmlFor="filter-property-type"
                 className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider"
               >
-                Property Type
+                {dict.filters.propertyType}
               </label>
               <div className="relative">
                 <select
@@ -375,10 +385,10 @@ export function SearchFiltersModal({
                   }
                   className="w-full bg-clear-day/70 border border-transparent rounded-lg py-3 pl-4 pr-10 text-nordic-dark appearance-none focus:outline-none focus:ring-2 focus:ring-mosque cursor-pointer text-sm font-medium"
                 >
-                  <option value="All">Any Type</option>
+                  <option value="All">{dict.filters.anyType}</option>
                   {PROPERTY_TYPES.map((type) => (
                     <option key={type} value={type}>
-                      {type}
+                      {translatePropertyType(dict, type)}
                     </option>
                   ))}
                 </select>
@@ -393,12 +403,12 @@ export function SearchFiltersModal({
               {/* Bedrooms stepper */}
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium text-nordic-dark">
-                  Bedrooms
+                  {dict.filters.bedrooms}
                 </span>
                 <div className="flex items-center space-x-3 bg-clear-day/70 rounded-full p-1">
                   <button
                     type="button"
-                    aria-label="Decrease minimum bedrooms"
+                    aria-label={dict.filters.decreaseBedsAria}
                     disabled={draft.minBeds === 0}
                     onClick={() =>
                       setDraft((prev) => ({
@@ -410,12 +420,12 @@ export function SearchFiltersModal({
                   >
                     <Icon name="remove" className="text-base" />
                   </button>
-                  <span className="text-sm font-semibold w-8 text-center text-nordic-dark">
-                    {draft.minBeds === 0 ? 'Any' : `${draft.minBeds}+`}
+                  <span className="text-sm font-semibold min-w-10 text-center text-nordic-dark">
+                    {draft.minBeds === 0 ? dict.filters.any : `${draft.minBeds}+`}
                   </span>
                   <button
                     type="button"
-                    aria-label="Increase minimum bedrooms"
+                    aria-label={dict.filters.increaseBedsAria}
                     disabled={draft.minBeds >= 10}
                     onClick={() =>
                       setDraft((prev) => ({
@@ -433,12 +443,12 @@ export function SearchFiltersModal({
               {/* Bathrooms stepper */}
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium text-nordic-dark">
-                  Bathrooms
+                  {dict.filters.bathrooms}
                 </span>
                 <div className="flex items-center space-x-3 bg-clear-day/70 rounded-full p-1">
                   <button
                     type="button"
-                    aria-label="Decrease minimum bathrooms"
+                    aria-label={dict.filters.decreaseBathsAria}
                     disabled={draft.minBaths === 0}
                     onClick={() =>
                       setDraft((prev) => ({
@@ -450,12 +460,14 @@ export function SearchFiltersModal({
                   >
                     <Icon name="remove" className="text-base" />
                   </button>
-                  <span className="text-sm font-semibold w-8 text-center text-nordic-dark">
-                    {draft.minBaths === 0 ? 'Any' : `${draft.minBaths}+`}
+                  <span className="text-sm font-semibold min-w-10 text-center text-nordic-dark">
+                    {draft.minBaths === 0
+                      ? dict.filters.any
+                      : `${draft.minBaths}+`}
                   </span>
                   <button
                     type="button"
-                    aria-label="Increase minimum bathrooms"
+                    aria-label={dict.filters.increaseBathsAria}
                     disabled={draft.minBaths >= 10}
                     onClick={() =>
                       setDraft((prev) => ({
@@ -475,11 +487,12 @@ export function SearchFiltersModal({
           {/* Section 4: Amenities & Features */}
           <section>
             <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-4">
-              Amenities &amp; Features
+              {dict.filters.amenities}
             </label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {AMENITY_FILTERS.map((amenity) => {
                 const isSelected = draft.amenities.includes(amenity.key);
+                const label = amenityLabels[amenity.key] ?? amenity.label;
                 return (
                   <button
                     key={amenity.key}
@@ -494,11 +507,11 @@ export function SearchFiltersModal({
                   >
                     <Icon
                       name={amenity.icon}
-                      className={`text-lg ${
+                      className={`text-lg shrink-0 ${
                         isSelected ? 'text-mosque' : 'text-gray-400'
                       }`}
                     />
-                    <span className="truncate">{amenity.label}</span>
+                    <span className="truncate">{label}</span>
                     {isSelected && (
                       <span
                         className="absolute top-2 right-2 w-2 h-2 bg-mosque rounded-full"
@@ -519,7 +532,7 @@ export function SearchFiltersModal({
             onClick={handleClear}
             className="text-sm font-medium text-nordic-muted hover:text-nordic-dark transition-colors underline decoration-gray-300 underline-offset-4 cursor-pointer"
           >
-            Clear all filters
+            {dict.filters.clearAll}
           </button>
           <button
             type="button"

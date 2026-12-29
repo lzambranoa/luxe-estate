@@ -1,6 +1,9 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
 
 interface PaginationProps {
   currentPage: number;
@@ -42,6 +45,8 @@ export function Pagination({
   buildHref,
   onPageNavigate,
 }: PaginationProps) {
+  const { dict } = useI18n();
+
   if (totalCount === 0) return null;
 
   const startItem = (currentPage - 1) * pageSize + 1;
@@ -53,17 +58,20 @@ export function Pagination({
   return (
     <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-nordic-dark/10">
       <p className="text-sm text-nordic-muted">
-        Showing{' '}
+        {dict.pagination.showing}{' '}
         <span className="font-medium text-nordic-dark">
           {startItem}&ndash;{endItem}
         </span>{' '}
-        of <span className="font-medium text-nordic-dark">{totalCount}</span>{' '}
-        {totalCount === 1 ? 'property' : 'properties'}
+        {dict.pagination.of}{' '}
+        <span className="font-medium text-nordic-dark">{totalCount}</span>{' '}
+        {totalCount === 1
+          ? dict.pagination.property
+          : dict.pagination.properties}
       </p>
 
       {totalPages > 1 && (
         <nav
-          aria-label="Properties pagination"
+          aria-label={dict.pagination.ariaLabel}
           className="flex items-center gap-1.5"
         >
           {hasPrevious ? (
@@ -71,11 +79,13 @@ export function Pagination({
               href={buildHref(currentPage - 1)}
               scroll={false}
               onClick={onPageNavigate}
-              aria-label="Previous page"
+              aria-label={dict.pagination.previous}
               className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium bg-white border border-nordic-dark/10 text-nordic-dark hover:border-mosque hover:text-mosque transition-colors"
             >
               <Icon name="chevron_left" className="text-base" />
-              <span className="hidden sm:inline">Previous</span>
+              <span className="hidden sm:inline">
+                {dict.pagination.previous}
+              </span>
             </Link>
           ) : (
             <span
@@ -83,7 +93,9 @@ export function Pagination({
               className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium bg-white/60 border border-nordic-dark/5 text-nordic-muted/50 cursor-not-allowed"
             >
               <Icon name="chevron_left" className="text-base" />
-              <span className="hidden sm:inline">Previous</span>
+              <span className="hidden sm:inline">
+                {dict.pagination.previous}
+              </span>
             </span>
           )}
 
@@ -109,7 +121,7 @@ export function Pagination({
                 href={buildHref(entry)}
                 scroll={false}
                 onClick={onPageNavigate}
-                aria-label={`Go to page ${entry}`}
+                aria-label={`${dict.pagination.goToPage} ${entry}`}
                 className="min-w-9 h-9 px-3 inline-flex items-center justify-center rounded-lg text-sm font-medium bg-white border border-nordic-dark/10 text-nordic-dark hover:border-mosque hover:text-mosque transition-colors"
               >
                 {entry}
@@ -122,10 +134,10 @@ export function Pagination({
               href={buildHref(currentPage + 1)}
               scroll={false}
               onClick={onPageNavigate}
-              aria-label="Next page"
+              aria-label={dict.pagination.next}
               className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium bg-white border border-nordic-dark/10 text-nordic-dark hover:border-mosque hover:text-mosque transition-colors"
             >
-              <span className="hidden sm:inline">Next</span>
+              <span className="hidden sm:inline">{dict.pagination.next}</span>
               <Icon name="chevron_right" className="text-base" />
             </Link>
           ) : (
@@ -133,7 +145,7 @@ export function Pagination({
               aria-disabled="true"
               className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium bg-white/60 border border-nordic-dark/5 text-nordic-muted/50 cursor-not-allowed"
             >
-              <span className="hidden sm:inline">Next</span>
+              <span className="hidden sm:inline">{dict.pagination.next}</span>
               <Icon name="chevron_right" className="text-base" />
             </span>
           )}

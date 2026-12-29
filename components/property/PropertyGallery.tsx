@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { PropertyImage } from '@/types/property';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
+import { formatMessage } from '@/lib/i18n/dictionaries';
 
 interface PropertyGalleryProps {
   title: string;
@@ -18,6 +20,7 @@ export function PropertyGallery({
   primaryBadge,
   secondaryBadge,
 }: PropertyGalleryProps) {
+  const { dict } = useI18n();
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
@@ -51,7 +54,7 @@ export function PropertyGallery({
   if (!activeImage) {
     return (
       <div className="aspect-[16/10] w-full rounded-xl bg-nordic-dark/5 flex items-center justify-center text-nordic-muted text-sm">
-        No images available
+        {dict.property.noImages}
       </div>
     );
   }
@@ -66,7 +69,7 @@ export function PropertyGallery({
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          aria-label={`Open photo gallery for ${title}`}
+          aria-label={`${dict.property.openGallery} ${title}`}
           className="block w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mosque"
         >
           <Image
@@ -102,7 +105,7 @@ export function PropertyGallery({
             <button
               type="button"
               onClick={goPrev}
-              aria-label="Previous photo"
+              aria-label={dict.property.prevPhoto}
               className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-nordic-dark items-center justify-center shadow-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
             >
               <Icon name="chevron_left" className="text-xl" />
@@ -110,7 +113,7 @@ export function PropertyGallery({
             <button
               type="button"
               onClick={goNext}
-              aria-label="Next photo"
+              aria-label={dict.property.nextPhoto}
               className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-nordic-dark items-center justify-center shadow-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
             >
               <Icon name="chevron_right" className="text-xl" />
@@ -125,7 +128,11 @@ export function PropertyGallery({
           className="absolute bottom-4 right-4 bg-white/90 hover:bg-white text-nordic-dark px-4 py-2 rounded-lg text-sm font-medium shadow-lg backdrop-blur transition-all flex items-center gap-2 cursor-pointer"
         >
           <Icon name="grid_view" className="text-base" />
-          <span>{total > 1 ? `View All Photos (${total})` : 'View Photo'}</span>
+          <span>
+            {total > 1
+              ? formatMessage(dict.property.viewAllPhotos, { count: total })
+              : dict.property.viewPhoto}
+          </span>
         </button>
       </div>
 
@@ -134,7 +141,7 @@ export function PropertyGallery({
         <div
           className="flex gap-4 overflow-x-auto hide-scroll pb-2 pt-1 px-1 snap-x"
           role="tablist"
-          aria-label="Property image thumbnails"
+          aria-label={title}
         >
           {safeImages.map((image, idx) => {
             const isActive = idx === activeIndex;
@@ -144,7 +151,10 @@ export function PropertyGallery({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                aria-label={`View photo ${idx + 1} of ${total}`}
+                aria-label={formatMessage(dict.property.viewPhotoOf, {
+                  index: idx + 1,
+                  total,
+                })}
                 onClick={() => setActiveIndex(idx)}
                 className={`relative flex-none w-40 sm:w-48 aspect-[4/3] rounded-lg overflow-hidden cursor-pointer snap-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mosque ${
                   isActive
@@ -154,7 +164,7 @@ export function PropertyGallery({
               >
                 <Image
                   src={image.url}
-                  alt={image.alt || `${title} photo ${idx + 1}`}
+                  alt={image.alt || `${title} ${idx + 1}`}
                   fill
                   sizes="192px"
                   unoptimized={image.url.includes('lh3.googleusercontent.com')}
@@ -171,7 +181,7 @@ export function PropertyGallery({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${title} photo gallery`}
+          aria-label={title}
           className="fixed inset-0 z-50 bg-nordic-dark/95 backdrop-blur-sm flex flex-col"
         >
           <div className="flex items-center justify-between px-4 sm:px-6 h-16 text-white shrink-0">
@@ -184,7 +194,7 @@ export function PropertyGallery({
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
-              aria-label="Close gallery"
+              aria-label={dict.property.closeGallery}
               className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
             >
               <Icon name="close" className="text-xl" />
@@ -196,7 +206,7 @@ export function PropertyGallery({
               <button
                 type="button"
                 onClick={goPrev}
-                aria-label="Previous photo"
+                aria-label={dict.property.prevPhoto}
                 className="absolute left-3 sm:left-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Icon name="chevron_left" className="text-2xl" />
@@ -218,7 +228,7 @@ export function PropertyGallery({
               <button
                 type="button"
                 onClick={goNext}
-                aria-label="Next photo"
+                aria-label={dict.property.nextPhoto}
                 className="absolute right-3 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Icon name="chevron_right" className="text-2xl" />

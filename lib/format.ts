@@ -1,5 +1,9 @@
-export function formatPrice(price: number, currency = 'USD'): string {
-  return new Intl.NumberFormat('en-US', {
+export function formatPrice(
+  price: number,
+  currency = 'USD',
+  intlLocale = 'en-US'
+): string {
+  return new Intl.NumberFormat(intlLocale, {
     style: 'currency',
     currency,
     maximumFractionDigits: 0,

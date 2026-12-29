@@ -4,6 +4,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPropertyBySlug } from '@/lib/properties';
 import { formatPrice } from '@/lib/format';
+import { getServerI18n } from '@/lib/i18n/server';
+import {
+  translateAmenity,
+  translateBadge,
+  translatePropertyType,
+} from '@/lib/i18n/dictionaries';
+import { I18nProvider } from '@/components/common/I18nProvider';
 import { Navbar } from '@/components/common/Navbar';
 import { Footer } from '@/components/common/Footer';
 import { Icon } from '@/components/common/Icon';
@@ -24,24 +31,27 @@ const SITE_URL =
 export async function generateMetadata({
   params,
 }: PropertyPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, { dict, intlLocale }] = await Promise.all([
+    params,
+    getServerI18n(),
+  ]);
   const property = await getPropertyBySlug(slug);
 
   if (!property) {
     return {
-      title: 'Property Not Found | Luxe Estate',
+      title: dict.metadata.propertyNotFoundTitle,
     };
   }
 
   const priceLabel =
     property.listingType === 'rent'
-      ? `${formatPrice(property.price, property.currency)}/mo`
-      : formatPrice(property.price, property.currency);
+      ? `${formatPrice(property.price, property.currency, intlLocale)}${dict.market.perMonth}`
+      : formatPrice(property.price, property.currency, intlLocale);
 
   const title = `${property.title} — ${priceLabel} | Luxe Estate`;
   const description =
     property.description?.split('\n')[0]?.slice(0, 155) ||
-    `${property.propertyType} in ${property.location} with ${property.specs.beds} beds, ${property.specs.baths} baths, and ${property.specs.sqm} m².`;
+    `${translatePropertyType(dict, property.propertyType)} in ${property.location} — ${property.specs.beds} ${dict.featured.beds}, ${property.specs.baths} ${dict.featured.baths}, ${property.specs.sqm} m².`;
   const coverImage = property.images[0]?.url || property.imageUrl;
 
   return {
@@ -72,7 +82,10 @@ export async function generateMetadata({
 }
 
 async function PropertyDetailContent({ params }: PropertyPageProps) {
-  const { slug } = await params;
+  const [{ slug }, { locale, dict, intlLocale }] = await Promise.all([
+    params,
+    getServerI18n(),
+  ]);
   const property = await getPropertyBySlug(slug);
 
   if (!property) {
@@ -80,20 +93,25 @@ async function PropertyDetailContent({ params }: PropertyPageProps) {
   }
 
   const isRent = property.listingType === 'rent';
-  const primaryBadge = property.isFeatured
+  const rawPrimaryBadge = property.isFeatured
     ? 'Featured'
     : property.isExclusive
       ? 'Exclusive'
       : isRent
-        ? 'For Rent'
-        : 'For Sale';
-  const secondaryBadge =
+        ? 'FOR RENT'
+        : 'FOR SALE';
+  const rawSecondaryBadge =
     property.badge &&
-    property.badge.toLowerCase() !== primaryBadge.toLowerCase()
+    property.badge.toLowerCase() !== rawPrimaryBadge.toLowerCase()
       ? property.badge
       : property.isNewArrival
         ? 'New Arrival'
         : undefined;
+
+  const primaryBadge = translateBadge(dict, rawPrimaryBadge);
+  const secondaryBadge = rawSecondaryBadge
+    ? translateBadge(dict, rawSecondaryBadge)
+    : undefined;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -137,28 +155,34 @@ async function PropertyDetailContent({ params }: PropertyPageProps) {
   const features = [
     {
       icon: 'square_foot',
-      value: property.specs.sqm.toLocaleString('en-US'),
-      label: 'Square Meters',
+      value: property.specs.sqm.toLocaleString(intlLocale),
+      label: dict.property.squareMeters,
     },
     {
       icon: 'king_bed',
       value: String(property.specs.beds),
-      label: property.specs.beds === 1 ? 'Bedroom' : 'Bedrooms',
+      label:
+        property.specs.beds === 1
+          ? dict.property.bedroom
+          : dict.property.bedrooms,
     },
     {
       icon: 'bathtub',
       value: String(property.specs.baths),
-      label: property.specs.baths === 1 ? 'Bathroom' : 'Bathrooms',
+      label:
+        property.specs.baths === 1
+          ? dict.property.bathroom
+          : dict.property.bathrooms,
     },
     {
       icon: 'directions_car',
       value: String(property.garage),
-      label: 'Garage',
+      label: dict.property.garage,
     },
   ];
 
   return (
-    <>
+    <I18nProvider initialLocale={locale}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -179,10 +203,11 @@ async function PropertyDetailContent({ params }: PropertyPageProps) {
               name="arrow_back"
               className="text-base transition-transform group-hover:-translate-x-0.5"
             />
-            <span>Back to listings</span>
+            <span>{dict.property.backToListings}</span>
           </Link>
           <span className="text-xs font-medium uppercase tracking-wider text-nordic-muted">
-            {property.propertyType} &middot; {property.city}
+            {translatePropertyType(dict, property.propertyType)} &middot;{' '}
+            {property.city}
           </span>
         </div>
 
@@ -208,7 +233,7 @@ async function PropertyDetailContent({ params }: PropertyPageProps) {
             {/* Property Features */}
             <section className="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-mosque/5">
               <h2 className="text-lg font-semibold mb-6 text-nordic-dark">
-                Property Features
+                {dict.property.features}
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
                 {features.map((feature) => (
@@ -245,7 +270,7 @@ async function PropertyDetailContent({ params }: PropertyPageProps) {
             {property.amenities.length > 0 && (
               <section className="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-mosque/5">
                 <h2 className="text-lg font-semibold mb-6 text-nordic-dark">
-                  Amenities
+                  {dict.property.amenitiesTitle}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
                   {property.amenities.map((amenity) => (
@@ -257,7 +282,7 @@ async function PropertyDetailContent({ params }: PropertyPageProps) {
                         name="check_circle"
                         className="text-mosque/70 text-base shrink-0"
                       />
-                      <span>{amenity}</span>
+                      <span>{translateAmenity(dict, amenity)}</span>
                     </div>
                   ))}
                 </div>
@@ -275,7 +300,7 @@ async function PropertyDetailContent({ params }: PropertyPageProps) {
       </main>
 
       <Footer />
-    </>
+    </I18nProvider>
   );
 }
 

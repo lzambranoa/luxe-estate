@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from './Icon';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { useI18n } from './I18nProvider';
 
 interface NavbarProps {
   activeTab?: string;
@@ -11,24 +13,25 @@ interface NavbarProps {
   savedCount?: number;
 }
 
-const NAV_ITEMS: Array<{ label: string; href: string }> = [
-  { label: 'Buy', href: '/?type=sale' },
-  { label: 'Rent', href: '/?type=rent' },
-  { label: 'Sell', href: '/' },
-  { label: 'Saved Homes', href: '/' },
-];
-
 export function Navbar({
   activeTab = 'Buy',
   onTabChange,
   savedCount = 0,
 }: NavbarProps) {
+  const { dict } = useI18n();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleTabClick = (tab: string, e: React.MouseEvent) => {
+  const navItems: Array<{ key: string; label: string; href: string }> = [
+    { key: 'Buy', label: dict.nav.buy, href: '/?type=sale' },
+    { key: 'Rent', label: dict.nav.rent, href: '/?type=rent' },
+    { key: 'Sell', label: dict.nav.sell, href: '/' },
+    { key: 'Saved Homes', label: dict.nav.savedHomes, href: '/' },
+  ];
+
+  const handleTabClick = (tabKey: string, e: React.MouseEvent) => {
     if (onTabChange) {
       e.preventDefault();
-      onTabChange(tab);
+      onTabChange(tabKey);
     }
     setMobileMenuOpen(false);
   };
@@ -41,7 +44,7 @@ export function Navbar({
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
-            aria-label="LuxeEstate Home"
+            aria-label={dict.nav.homeAria}
             className="flex-shrink-0 flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mosque"
           >
             <div className="w-8 h-8 rounded-lg bg-nordic-dark flex items-center justify-center text-white">
@@ -54,13 +57,13 @@ export function Navbar({
 
           {/* Desktop Navigation Links */}
           <div className="hidden md:flex items-center space-x-8">
-            {NAV_ITEMS.map(({ label, href }) => {
-              const isActive = activeTab === label;
+            {navItems.map(({ key, label, href }) => {
+              const isActive = activeTab === key;
               return (
                 <Link
-                  key={label}
+                  key={key}
                   href={href}
-                  onClick={(e) => handleTabClick(label, e)}
+                  onClick={(e) => handleTabClick(key, e)}
                   className={
                     isActive
                       ? 'text-mosque font-medium text-sm border-b-2 border-mosque px-1 py-1'
@@ -68,7 +71,7 @@ export function Navbar({
                   }
                 >
                   {label}
-                  {label === 'Saved Homes' && savedCount > 0 && (
+                  {key === 'Saved Homes' && savedCount > 0 && (
                     <span className="ml-1.5 px-1.5 py-0.5 text-xs bg-mosque/10 text-mosque rounded-full">
                       {savedCount}
                     </span>
@@ -79,19 +82,21 @@ export function Navbar({
           </div>
 
           {/* Right Action Icons */}
-          <div className="flex items-center space-x-6">
+          <div className="flex items-center space-x-3 sm:space-x-4">
+            <LanguageSwitcher />
+
             <Link
               href="/"
-              aria-label="Search properties"
-              className="text-nordic-dark hover:text-mosque transition-colors"
+              aria-label={dict.nav.searchAria}
+              className="hidden sm:inline-flex text-nordic-dark hover:text-mosque transition-colors"
             >
               <Icon name="search" className="text-2xl" />
             </Link>
 
             <button
               type="button"
-              aria-label="Notifications"
-              className="text-nordic-dark hover:text-mosque transition-colors relative"
+              aria-label={dict.nav.notificationsAria}
+              className="hidden sm:inline-flex text-nordic-dark hover:text-mosque transition-colors relative cursor-pointer"
             >
               <Icon name="notifications_none" className="text-2xl" />
               <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border-2 border-background-light" />
@@ -99,8 +104,8 @@ export function Navbar({
 
             <button
               type="button"
-              aria-label="User Profile"
-              className="flex items-center gap-2 pl-2 border-l border-nordic-dark/10 ml-2"
+              aria-label={dict.nav.profileAria}
+              className="flex items-center gap-2 pl-2 border-l border-nordic-dark/10 cursor-pointer"
             >
               <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-transparent hover:ring-mosque transition-all relative">
                 <Image
@@ -117,12 +122,15 @@ export function Navbar({
             {/* Mobile Hamburger Button */}
             <button
               type="button"
-              aria-label="Toggle menu"
+              aria-label={dict.nav.toggleMenuAria}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden text-nordic-dark hover:text-mosque transition-colors"
+              className="md:hidden text-nordic-dark hover:text-mosque transition-colors cursor-pointer"
             >
-              <Icon name={mobileMenuOpen ? 'close' : 'menu'} className="text-2xl" />
+              <Icon
+                name={mobileMenuOpen ? 'close' : 'menu'}
+                className="text-2xl"
+              />
             </button>
           </div>
         </div>
@@ -131,17 +139,17 @@ export function Navbar({
       {/* Mobile Navigation Dropdown */}
       <div
         className={`md:hidden border-t border-nordic-dark/5 bg-background-light overflow-hidden transition-all duration-300 ${
-          mobileMenuOpen ? 'max-h-64 py-2' : 'max-h-0 py-0'
+          mobileMenuOpen ? 'max-h-72 py-2' : 'max-h-0 py-0'
         }`}
       >
         <div className="px-4 space-y-1">
-          {NAV_ITEMS.map(({ label, href }) => {
-            const isActive = activeTab === label;
+          {navItems.map(({ key, label, href }) => {
+            const isActive = activeTab === key;
             return (
               <Link
-                key={label}
+                key={key}
                 href={href}
-                onClick={(e) => handleTabClick(label, e)}
+                onClick={(e) => handleTabClick(key, e)}
                 className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
                   isActive
                     ? 'text-mosque bg-mosque/10'
@@ -149,7 +157,7 @@ export function Navbar({
                 }`}
               >
                 {label}
-                {label === 'Saved Homes' && savedCount > 0 && (
+                {key === 'Saved Homes' && savedCount > 0 && (
                   <span className="ml-2 px-2 py-0.5 text-xs bg-mosque text-white rounded-full">
                     {savedCount}
                   </span>

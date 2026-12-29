@@ -1,19 +1,22 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
+import { useI18n } from './I18nProvider';
 
 export function Footer() {
+  const { dict } = useI18n();
+
   return (
     <footer className="bg-white border-t border-nordic-dark/10 mt-12 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
-        <div className="text-sm text-nordic-muted">
-          &copy; 2026 LuxeEstate Inc. All rights reserved.
-        </div>
+        <div className="text-sm text-nordic-muted">{dict.footer.copyright}</div>
         <div className="flex items-center gap-6">
           <Link
             href="/"
             className="text-sm text-nordic-muted hover:text-mosque transition-colors"
           >
-            Discover
+            {dict.footer.discover}
           </Link>
           <a
             className="text-nordic-dark/40 hover:text-mosque transition-colors"

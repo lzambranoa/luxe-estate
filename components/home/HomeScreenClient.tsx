@@ -22,6 +22,7 @@ import { SearchFiltersModal } from '@/components/home/SearchFiltersModal';
 import { FeaturedCollections } from '@/components/home/FeaturedCollections';
 import { MarketSection } from '@/components/home/MarketSection';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
 
 interface HomeScreenClientProps {
   featuredProperties: Property[];
@@ -34,6 +35,7 @@ export function HomeScreenClient({
   marketPage,
   filters,
 }: HomeScreenClientProps) {
+  const { dict } = useI18n();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -144,6 +146,7 @@ export function HomeScreenClient({
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const amenityLabels = dict.enums.amenities as Record<string, string>;
   const activeChips: Array<{ key: string; label: string; onRemove: () => void }> =
     [];
 
@@ -157,7 +160,10 @@ export function HomeScreenClient({
       },
     });
   }
-  if (filters.minPrice > DEFAULT_MIN_PRICE || filters.maxPrice < DEFAULT_MAX_PRICE) {
+  if (
+    filters.minPrice > DEFAULT_MIN_PRICE ||
+    filters.maxPrice < DEFAULT_MAX_PRICE
+  ) {
     activeChips.push({
       key: 'price',
       label: `${formatCompactPrice(filters.minPrice)} – ${
@@ -175,14 +181,14 @@ export function HomeScreenClient({
   if (filters.minBeds > 0) {
     activeChips.push({
       key: 'beds',
-      label: `${filters.minBeds}+ Beds`,
+      label: `${filters.minBeds}+ ${dict.featured.beds}`,
       onRemove: () => navigateWithFilters({ minBeds: 0 }),
     });
   }
   if (filters.minBaths > 0) {
     activeChips.push({
       key: 'baths',
-      label: `${filters.minBaths}+ Baths`,
+      label: `${filters.minBaths}+ ${dict.featured.baths}`,
       onRemove: () => navigateWithFilters({ minBaths: 0 }),
     });
   }
@@ -191,7 +197,7 @@ export function HomeScreenClient({
     if (!def) continue;
     activeChips.push({
       key: `amenity-${amenityKey}`,
-      label: def.label,
+      label: amenityLabels[amenityKey] ?? def.label,
       onRemove: () =>
         navigateWithFilters({
           amenities: filters.amenities.filter((item) => item !== amenityKey),
@@ -245,7 +251,7 @@ export function HomeScreenClient({
               onClick={handleResetFilters}
               className="px-2 py-1 text-xs font-medium text-mosque hover:underline cursor-pointer"
             >
-              Clear all
+              {dict.market.clearAllShort}
             </button>
           </div>
         )}
@@ -255,10 +261,10 @@ export function HomeScreenClient({
           <div className="mb-8 p-4 bg-hint-of-green/40 border border-mosque/20 rounded-xl flex items-center justify-between">
             <div>
               <h2 className="text-lg font-medium text-nordic-dark">
-                Saved Homes ({savedMap.size})
+                {dict.market.savedTitle} ({savedMap.size})
               </h2>
               <p className="text-xs text-nordic-muted">
-                Properties you have bookmarked during this session.
+                {dict.market.savedSubtitle}
               </p>
             </div>
             <button
@@ -266,7 +272,7 @@ export function HomeScreenClient({
               onClick={() => setViewMode('browse')}
               className="text-sm font-medium text-mosque hover:underline cursor-pointer"
             >
-              Back to all properties
+              {dict.market.backToAll}
             </button>
           </div>
         )}
@@ -314,7 +320,7 @@ export function HomeScreenClient({
                   onClick={handleResetFilters}
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-mosque text-white text-sm font-medium hover:bg-[#005544] transition-colors cursor-pointer"
                 >
-                  Clear all filters
+                  {dict.market.clearAll}
                 </button>
               </div>
             )}

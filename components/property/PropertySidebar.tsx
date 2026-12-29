@@ -5,6 +5,11 @@ import Image from 'next/image';
 import { PropertyDetail } from '@/types/property';
 import { formatPrice } from '@/lib/format';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
+import {
+  formatMessage,
+  translateAgentTitle,
+} from '@/lib/i18n/dictionaries';
 import { PropertyMapLoader } from './PropertyMapLoader';
 
 interface PropertySidebarProps {
@@ -14,14 +19,18 @@ interface PropertySidebarProps {
 type ModalMode = 'visit' | 'contact' | null;
 
 export function PropertySidebar({ property }: PropertySidebarProps) {
+  const { dict, intlLocale } = useI18n();
   const [modalMode, setModalMode] = useState<ModalMode>(null);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
-  const [message, setMessage] = useState(
-    `I am interested in ${property.title} (${property.location}).`
+  const [message, setMessage] = useState(() =>
+    formatMessage(dict.property.defaultMessage, {
+      title: property.title,
+      location: property.location,
+    })
   );
 
   const isRent = property.listingType === 'rent';
@@ -45,6 +54,12 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
 
   const openModal = (mode: ModalMode) => {
     setSubmitted(false);
+    setMessage(
+      formatMessage(dict.property.defaultMessage, {
+        title: property.title,
+        location: property.location,
+      })
+    );
     setModalMode(mode);
   };
 
@@ -70,18 +85,18 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
         <div className="mb-4">
           <div className="flex items-start justify-between gap-2">
             <h1 className="text-3xl sm:text-4xl font-light text-nordic-dark mb-2 leading-tight">
-              {formatPrice(property.price, property.currency)}
+              {formatPrice(property.price, property.currency, intlLocale)}
               {isRent && (
                 <span className="text-lg font-normal text-nordic-muted">
-                  /mo
+                  {dict.market.perMonth}
                 </span>
               )}
             </h1>
             <button
               type="button"
               onClick={handleShare}
-              aria-label="Copy property link"
-              title={copied ? 'Link copied!' : 'Copy link'}
+              aria-label={dict.property.copyLink}
+              title={copied ? dict.property.linkCopied : dict.property.copyLink}
               className="p-2 rounded-full bg-clear-day text-nordic-dark hover:bg-mosque hover:text-white transition-colors shrink-0 cursor-pointer"
             >
               <Icon
@@ -129,14 +144,16 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
             </h2>
             <div className="flex items-center gap-1 text-xs text-mosque font-medium">
               <Icon name="star" className="text-sm" />
-              <span className="truncate">{agent.title}</span>
+              <span className="truncate">
+                {translateAgentTitle(dict, agent.title)}
+              </span>
             </div>
           </div>
           <div className="ml-auto flex gap-2 shrink-0">
             <button
               type="button"
               onClick={() => openModal('contact')}
-              aria-label={`Message ${agent.name}`}
+              aria-label={`${dict.property.contactAgent} ${agent.name}`}
               className="p-2 rounded-full bg-mosque/10 text-mosque hover:bg-mosque hover:text-white transition-colors cursor-pointer"
             >
               <Icon name="chat" className="text-sm" />
@@ -144,7 +161,7 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
             {agent.phone && (
               <a
                 href={`tel:${agent.phone.replace(/[^\d+]/g, '')}`}
-                aria-label={`Call ${agent.name}`}
+                aria-label={agent.name}
                 className="p-2 rounded-full bg-mosque/10 text-mosque hover:bg-mosque hover:text-white transition-colors"
               >
                 <Icon name="call" className="text-sm" />
@@ -164,7 +181,7 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
               name="calendar_today"
               className="text-lg group-hover:scale-110 transition-transform"
             />
-            <span>Schedule Visit</span>
+            <span>{dict.property.scheduleVisit}</span>
           </button>
           <button
             type="button"
@@ -172,7 +189,7 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
             className="w-full bg-transparent border border-nordic-dark/15 hover:border-mosque text-nordic-dark/80 hover:text-mosque py-4 px-6 rounded-lg font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <Icon name="mail_outline" className="text-lg" />
-            <span>Contact Agent</span>
+            <span>{dict.property.contactAgent}</span>
           </button>
         </div>
       </div>
@@ -193,7 +210,9 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
           role="dialog"
           aria-modal="true"
           aria-label={
-            modalMode === 'visit' ? 'Schedule a visit' : 'Contact agent'
+            modalMode === 'visit'
+              ? dict.property.visitModalTitle
+              : dict.property.contactModalTitle
           }
           className="fixed inset-0 z-50 bg-nordic-dark/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
@@ -201,7 +220,9 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-lg font-semibold text-nordic-dark">
-                  {modalMode === 'visit' ? 'Schedule a Visit' : 'Contact Agent'}
+                  {modalMode === 'visit'
+                    ? dict.property.visitModalTitle
+                    : dict.property.contactModalTitle}
                 </h3>
                 <p className="text-xs text-nordic-muted mt-0.5">
                   {property.title} &middot; {agent.name}
@@ -210,7 +231,7 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
               <button
                 type="button"
                 onClick={() => setModalMode(null)}
-                aria-label="Close modal"
+                aria-label={dict.property.closeModalAria}
                 className="p-1.5 rounded-full text-nordic-muted hover:text-nordic-dark hover:bg-clear-day cursor-pointer"
               >
                 <Icon name="close" className="text-xl" />
@@ -222,52 +243,55 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
                 <div className="w-12 h-12 rounded-full bg-hint-of-green text-mosque flex items-center justify-center mx-auto">
                   <Icon name="check_circle" className="text-2xl" />
                 </div>
-                <p className="font-medium text-nordic-dark">Request received</p>
+                <p className="font-medium text-nordic-dark">
+                  {dict.property.requestReceived}
+                </p>
                 <p className="text-sm text-nordic-muted">
-                  Thank you{name ? `, ${name}` : ''}. {agent.name} will reach
-                  out shortly (demo confirmation — inquiry persistence can be
-                  connected to Supabase next).
+                  {formatMessage(dict.property.requestBody, {
+                    name: name ? `, ${name}` : '',
+                    agent: agent.name,
+                  })}
                 </p>
                 <button
                   type="button"
                   onClick={() => setModalMode(null)}
                   className="mt-2 px-5 py-2.5 bg-mosque text-white rounded-lg text-sm font-medium hover:bg-[#005544] cursor-pointer"
                 >
-                  Done
+                  {dict.property.done}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-1">
-                    Full Name
+                    {dict.property.fullName}
                   </label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Alex Morgan"
+                    placeholder={dict.property.namePlaceholder}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-nordic-dark/15 text-sm text-nordic-dark focus:outline-none focus:ring-2 focus:ring-mosque"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-1">
-                    Email
+                    {dict.property.email}
                   </label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="alex@example.com"
+                    placeholder={dict.property.emailPlaceholder}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-nordic-dark/15 text-sm text-nordic-dark focus:outline-none focus:ring-2 focus:ring-mosque"
                   />
                 </div>
                 {modalMode === 'visit' && (
                   <div>
                     <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-1">
-                      Preferred Date
+                      {dict.property.preferredDate}
                     </label>
                     <input
                       type="date"
@@ -280,7 +304,7 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
                 )}
                 <div>
                   <label className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-1">
-                    Message
+                    {dict.property.message}
                   </label>
                   <textarea
                     rows={3}
@@ -294,8 +318,8 @@ export function PropertySidebar({ property }: PropertySidebarProps) {
                   className="w-full py-3 bg-mosque hover:bg-[#005544] text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
                 >
                   {modalMode === 'visit'
-                    ? 'Confirm Visit Request'
-                    : 'Send Message'}
+                    ? dict.property.confirmVisit
+                    : dict.property.sendMessage}
                 </button>
               </form>
             )}

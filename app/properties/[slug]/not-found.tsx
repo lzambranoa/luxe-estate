@@ -1,9 +1,14 @@
+'use client';
+
 import Link from 'next/link';
 import { Navbar } from '@/components/common/Navbar';
 import { Footer } from '@/components/common/Footer';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
 
 export default function PropertyNotFound() {
+  const { dict } = useI18n();
+
   return (
     <div className="min-h-screen bg-clear-day text-nordic-dark font-display flex flex-col">
       <Navbar />
@@ -13,11 +18,10 @@ export default function PropertyNotFound() {
             <Icon name="home" className="text-2xl" />
           </div>
           <h1 className="text-2xl font-light text-nordic-dark">
-            Property not found
+            {dict.property.notFoundTitle}
           </h1>
           <p className="text-sm text-nordic-muted">
-            This residence may have been removed or the link might be
-            incorrect.
+            {dict.property.notFoundDescription}
           </p>
           <div className="pt-2">
             <Link
@@ -25,7 +29,7 @@ export default function PropertyNotFound() {
               className="inline-flex items-center gap-2 px-6 py-3 bg-mosque hover:bg-[#005544] text-white rounded-lg text-sm font-medium transition-colors"
             >
               <Icon name="arrow_back" className="text-base" />
-              <span>Back to all listings</span>
+              <span>{dict.property.backToAllListings}</span>
             </Link>
           </div>
         </div>

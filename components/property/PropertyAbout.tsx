@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
+import { formatMessage } from '@/lib/i18n/dictionaries';
 
 interface PropertyAboutProps {
   description?: string;
@@ -14,9 +16,13 @@ export function PropertyAbout({
   title,
   location,
 }: PropertyAboutProps) {
+  const { dict } = useI18n();
   const [expanded, setExpanded] = useState(false);
 
-  const fallbackText = `Experience modern luxury inside ${title}, thoughtfully located in ${location}. Designed around natural light, clean architectural proportions, and seamless indoor-outdoor living.`;
+  const fallbackText = formatMessage(dict.property.aboutFallback, {
+    title,
+    location,
+  });
   const paragraphs = (description || fallbackText)
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -29,7 +35,7 @@ export function PropertyAbout({
   return (
     <section className="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-mosque/5">
       <h2 className="text-lg font-semibold mb-4 text-nordic-dark">
-        About this home
+        {dict.property.aboutTitle}
       </h2>
       <div className="space-y-4 text-nordic-dark/75 leading-relaxed text-sm sm:text-base">
         {visibleParagraphs.map((paragraph, index) => (
@@ -42,7 +48,9 @@ export function PropertyAbout({
           onClick={() => setExpanded((prev) => !prev)}
           className="mt-4 text-mosque font-semibold text-sm flex items-center gap-1 hover:gap-2 transition-all cursor-pointer"
         >
-          <span>{expanded ? 'Show less' : 'Read more'}</span>
+          <span>
+            {expanded ? dict.property.showLess : dict.property.readMore}
+          </span>
           <Icon
             name={expanded ? 'arrow_back' : 'arrow_forward'}
             className="text-sm"

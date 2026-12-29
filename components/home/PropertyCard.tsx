@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { Property } from '@/types/property';
 import { Icon } from '@/components/common/Icon';
 import { formatPrice } from '@/lib/format';
+import { useI18n } from '@/components/common/I18nProvider';
+import { translateBadge } from '@/lib/i18n/dictionaries';
 
 interface PropertyCardProps {
   property: Property;
@@ -22,6 +24,8 @@ export function PropertyCard({
   onClick,
   className = '',
 }: PropertyCardProps) {
+  const { dict, intlLocale } = useI18n();
+
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -31,6 +35,8 @@ export function PropertyCard({
   };
 
   const isRent = property.listingType === 'rent';
+  const rawBadge = property.badge || (isRent ? 'FOR RENT' : 'FOR SALE');
+  const displayBadge = translateBadge(dict, rawBadge);
 
   return (
     <Link
@@ -51,7 +57,11 @@ export function PropertyCard({
 
         <button
           type="button"
-          aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          aria-label={
+            isFavorite
+              ? dict.featured.removeFavorite
+              : dict.featured.addFavorite
+          }
           onClick={handleFavoriteClick}
           className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-colors ${
             isFavorite
@@ -70,16 +80,18 @@ export function PropertyCard({
             isRent ? 'bg-mosque/90' : 'bg-nordic-dark/90'
           }`}
         >
-          {property.badge || (isRent ? 'FOR RENT' : 'FOR SALE')}
+          {displayBadge}
         </div>
       </div>
 
       <div className="p-4 flex flex-col flex-grow">
         <div className="flex justify-between items-baseline mb-2">
           <h3 className="font-bold text-lg text-nordic-dark">
-            {formatPrice(property.price, property.currency)}
+            {formatPrice(property.price, property.currency, intlLocale)}
             {isRent && (
-              <span className="text-sm font-normal text-nordic-muted">/mo</span>
+              <span className="text-sm font-normal text-nordic-muted">
+                {dict.market.perMonth}
+              </span>
             )}
           </h3>
         </div>
@@ -88,7 +100,9 @@ export function PropertyCard({
           {property.title}
         </h4>
 
-        <p className="text-nordic-muted text-xs mb-4 truncate">{property.location}</p>
+        <p className="text-nordic-muted text-xs mb-4 truncate">
+          {property.location}
+        </p>
 
         <div className="mt-auto flex items-center justify-between pt-3 border-t border-gray-100">
           <div className="flex items-center gap-1 text-nordic-muted text-xs">

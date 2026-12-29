@@ -1,9 +1,14 @@
+'use client';
+
 import Link from 'next/link';
 import { Navbar } from '@/components/common/Navbar';
 import { Footer } from '@/components/common/Footer';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
 
 export default function NotFound() {
+  const { dict } = useI18n();
+
   return (
     <div className="min-h-screen bg-clear-day text-nordic-dark font-display flex flex-col">
       <Navbar />
@@ -13,10 +18,10 @@ export default function NotFound() {
             404
           </p>
           <h1 className="text-2xl font-light text-nordic-dark">
-            Page not found
+            {dict.errors.pageNotFoundTitle}
           </h1>
           <p className="text-sm text-nordic-muted">
-            We couldn&apos;t find the page you&apos;re looking for.
+            {dict.errors.pageNotFoundDescription}
           </p>
           <div className="pt-2">
             <Link
@@ -24,7 +29,7 @@ export default function NotFound() {
               className="inline-flex items-center gap-2 px-6 py-3 bg-mosque hover:bg-[#005544] text-white rounded-lg text-sm font-medium transition-colors"
             >
               <Icon name="arrow_back" className="text-base" />
-              <span>Return Home</span>
+              <span>{dict.errors.returnHome}</span>
             </Link>
           </div>
         </div>

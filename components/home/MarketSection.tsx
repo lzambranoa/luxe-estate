@@ -4,6 +4,7 @@ import React from 'react';
 import { MarketFilter, Property } from '@/types/property';
 import { PropertyCard } from './PropertyCard';
 import { Pagination } from './Pagination';
+import { useI18n } from '@/components/common/I18nProvider';
 
 interface MarketSectionProps {
   properties: Property[];
@@ -35,22 +36,28 @@ export function MarketSection({
   isLoading = false,
   hideFilterTabs = false,
 }: MarketSectionProps) {
+  const { dict } = useI18n();
+
   const filterTabs: Array<{ id: MarketFilter; label: string }> = [
-    { id: 'all', label: 'All' },
-    { id: 'sale', label: 'Buy' },
-    { id: 'rent', label: 'Rent' },
+    { id: 'all', label: dict.market.all },
+    { id: 'sale', label: dict.market.buy },
+    { id: 'rent', label: dict.market.rent },
   ];
 
   return (
-    <section className={isLoading ? 'opacity-65 transition-opacity' : 'transition-opacity'}>
+    <section
+      className={
+        isLoading ? 'opacity-65 transition-opacity' : 'transition-opacity'
+      }
+    >
       {/* Section Header */}
       <div className="flex items-end justify-between mb-8">
         <div>
           <h2 className="text-2xl font-light text-nordic-dark">
-            New in Market
+            {dict.market.title}
           </h2>
           <p className="text-nordic-muted mt-1 text-sm">
-            Fresh opportunities added this week.
+            {dict.market.subtitle}
           </p>
         </div>
 
@@ -104,9 +111,7 @@ export function MarketSection({
       {/* Grid of properties */}
       {properties.length === 0 ? (
         <div className="text-center py-12 bg-white/40 rounded-2xl border border-dashed border-nordic-dark/10">
-          <p className="text-nordic-muted text-base">
-            No properties found matching your criteria.
-          </p>
+          <p className="text-nordic-muted text-base">{dict.market.empty}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

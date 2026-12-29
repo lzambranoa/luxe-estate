@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
 
 interface PropertyMapProps {
   lat: number;
@@ -18,6 +19,7 @@ export default function PropertyMap({
   title,
   location,
 }: PropertyMapProps) {
+  const { dict } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -88,7 +90,7 @@ export default function PropertyMap({
         <div
           ref={containerRef}
           className="luxe-leaflet-map w-full h-full z-0"
-          aria-label={`Interactive map showing ${location}`}
+          aria-label={location}
         />
         <a
           href={externalMapUrl}
@@ -96,7 +98,7 @@ export default function PropertyMap({
           rel="noreferrer"
           className="absolute top-2.5 right-2.5 z-[400] bg-white/95 backdrop-blur text-xs font-medium px-2.5 py-1.5 rounded-md shadow-sm border border-nordic-dark/10 text-nordic-dark hover:text-mosque transition-colors flex items-center gap-1"
         >
-          <span>View on Map</span>
+          <span>{dict.property.viewOnMap}</span>
           <Icon name="open_in_new" className="text-xs" />
         </a>
       </div>

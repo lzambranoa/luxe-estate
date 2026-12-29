@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { Property } from '@/types/property';
 import { Icon } from '@/components/common/Icon';
 import { formatPrice } from '@/lib/format';
+import { useI18n } from '@/components/common/I18nProvider';
+import { translateBadge } from '@/lib/i18n/dictionaries';
 
 interface FeaturedCardProps {
   property: Property;
@@ -20,6 +22,8 @@ export function FeaturedCard({
   onToggleFavorite,
   onClick,
 }: FeaturedCardProps) {
+  const { dict, intlLocale } = useI18n();
+
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -29,13 +33,14 @@ export function FeaturedCard({
   };
 
   const isRent = property.listingType === 'rent';
-  const displayBadge =
+  const rawBadge =
     property.badge ||
     (property.isExclusive
       ? 'Exclusive'
       : property.isNewArrival
         ? 'New Arrival'
         : 'Featured');
+  const displayBadge = translateBadge(dict, rawBadge);
 
   return (
     <Link
@@ -60,7 +65,11 @@ export function FeaturedCard({
 
         <button
           type="button"
-          aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          aria-label={
+            isFavorite
+              ? dict.featured.removeFavorite
+              : dict.featured.addFavorite
+          }
           onClick={handleFavoriteClick}
           className={`absolute top-4 right-4 z-10 w-10 h-10 rounded-full backdrop-blur-sm flex items-center justify-center transition-all ${
             isFavorite
@@ -89,9 +98,11 @@ export function FeaturedCard({
             </p>
           </div>
           <span className="text-xl font-semibold text-mosque whitespace-nowrap">
-            {formatPrice(property.price, property.currency)}
+            {formatPrice(property.price, property.currency, intlLocale)}
             {isRent && (
-              <span className="text-sm font-normal text-nordic-muted">/mo</span>
+              <span className="text-sm font-normal text-nordic-muted">
+                {dict.market.perMonth}
+              </span>
             )}
           </span>
         </div>
@@ -99,16 +110,20 @@ export function FeaturedCard({
         <div className="flex items-center gap-6 mt-6 pt-6 border-t border-nordic-dark/5">
           <div className="flex items-center gap-2 text-nordic-muted text-sm">
             <Icon name="king_bed" className="text-lg text-mosque/80" />
-            <span>{property.specs.beds} Beds</span>
+            <span>
+              {property.specs.beds} {dict.featured.beds}
+            </span>
           </div>
           <div className="flex items-center gap-2 text-nordic-muted text-sm">
             <Icon name="bathtub" className="text-lg text-mosque/80" />
-            <span>{property.specs.baths} Baths</span>
+            <span>
+              {property.specs.baths} {dict.featured.baths}
+            </span>
           </div>
           <div className="flex items-center gap-2 text-nordic-muted text-sm">
             <Icon name="square_foot" className="text-lg text-mosque/80" />
             <span suppressHydrationWarning>
-              {property.specs.sqm.toLocaleString('en-US')} m²
+              {property.specs.sqm.toLocaleString(intlLocale)} m²
             </span>
           </div>
         </div>

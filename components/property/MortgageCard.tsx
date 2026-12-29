@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { ListingType } from '@/types/property';
 import { estimateMonthlyMortgage, formatPrice } from '@/lib/format';
 import { Icon } from '@/components/common/Icon';
+import { useI18n } from '@/components/common/I18nProvider';
 
 interface MortgageCardProps {
   price: number;
@@ -16,6 +17,7 @@ export function MortgageCard({
   currency = 'USD',
   listingType,
 }: MortgageCardProps) {
+  const { dict, intlLocale } = useI18n();
   const [open, setOpen] = useState(false);
   const [downPaymentPct, setDownPaymentPct] = useState(20);
   const [interestRate, setInterestRate] = useState(6.5);
@@ -38,13 +40,16 @@ export function MortgageCard({
             <Icon name="calculate" className="text-xl" />
           </div>
           <div>
-            <h3 className="font-semibold text-nordic-dark">Monthly Lease</h3>
+            <h3 className="font-semibold text-nordic-dark">
+              {dict.mortgage.monthlyLease}
+            </h3>
             <p className="text-sm text-nordic-muted">
-              Estimated lease payment of{' '}
+              {dict.mortgage.leaseText}{' '}
               <strong className="text-mosque">
-                {formatPrice(price, currency)}/mo
+                {formatPrice(price, currency, intlLocale)}
+                {dict.market.perMonth}
               </strong>{' '}
-              (utilities &amp; deposit vary by agreement)
+              {dict.mortgage.leaseNote}
             </p>
           </div>
         </div>
@@ -70,14 +75,15 @@ export function MortgageCard({
           </div>
           <div>
             <h3 className="font-semibold text-nordic-dark">
-              Estimated Payment
+              {dict.mortgage.estimatedPayment}
             </h3>
             <p className="text-sm text-nordic-muted">
-              Starting from{' '}
+              {dict.mortgage.startingFrom}{' '}
               <strong className="text-mosque">
-                {formatPrice(defaultMonthly, currency)}/mo
+                {formatPrice(defaultMonthly, currency, intlLocale)}
+                {dict.market.perMonth}
               </strong>{' '}
-              with 20% down
+              {dict.mortgage.withDownPayment}
             </p>
           </div>
         </div>
@@ -86,7 +92,7 @@ export function MortgageCard({
           onClick={() => setOpen(true)}
           className="whitespace-nowrap px-4 py-2 bg-white border border-nordic-dark/15 rounded-lg text-sm font-semibold hover:border-mosque hover:text-mosque transition-colors text-nordic-dark cursor-pointer"
         >
-          Calculate Mortgage
+          {dict.mortgage.calculateMortgage}
         </button>
       </section>
 
@@ -94,18 +100,18 @@ export function MortgageCard({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Mortgage calculator"
+          aria-label={dict.mortgage.calculatorTitle}
           className="fixed inset-0 z-50 bg-nordic-dark/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-nordic-dark/10">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-semibold text-nordic-dark">
-                Mortgage Calculator
+                {dict.mortgage.calculatorTitle}
               </h3>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close calculator"
+                aria-label={dict.mortgage.closeCalculatorAria}
                 className="p-1.5 rounded-full text-nordic-muted hover:text-nordic-dark hover:bg-clear-day cursor-pointer"
               >
                 <Icon name="close" className="text-xl" />
@@ -114,12 +120,12 @@ export function MortgageCard({
 
             <div className="p-4 rounded-xl bg-hint-of-green/40 border border-mosque/15 mb-6 text-center">
               <p className="text-xs uppercase tracking-wider text-nordic-muted font-medium">
-                Estimated Monthly (P&amp;I)
+                {dict.mortgage.estimatedMonthly}
               </p>
               <p className="text-3xl font-semibold text-mosque mt-1">
-                {formatPrice(customMonthly, currency)}
+                {formatPrice(customMonthly, currency, intlLocale)}
                 <span className="text-base font-normal text-nordic-muted">
-                  /mo
+                  {dict.market.perMonth}
                 </span>
               </p>
             </div>
@@ -127,13 +133,16 @@ export function MortgageCard({
             <div className="space-y-5">
               <div>
                 <div className="flex justify-between text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-1.5">
-                  <span>Down Payment ({downPaymentPct}%)</span>
+                  <span>
+                    {dict.mortgage.downPayment} ({downPaymentPct}%)
+                  </span>
                   <span className="text-nordic-dark">
-                    {formatPrice(downPaymentAmount, currency)}
+                    {formatPrice(downPaymentAmount, currency, intlLocale)}
                   </span>
                 </div>
                 <input
                   type="range"
+                  aria-label={dict.mortgage.downPayment}
                   min={5}
                   max={50}
                   step={5}
@@ -145,13 +154,14 @@ export function MortgageCard({
 
               <div>
                 <div className="flex justify-between text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-1.5">
-                  <span>Interest Rate</span>
+                  <span>{dict.mortgage.interestRate}</span>
                   <span className="text-nordic-dark">
                     {interestRate.toFixed(2)}%
                   </span>
                 </div>
                 <input
                   type="range"
+                  aria-label={dict.mortgage.interestRate}
                   min={3}
                   max={10}
                   step={0.25}
@@ -163,7 +173,7 @@ export function MortgageCard({
 
               <div>
                 <span className="block text-xs font-semibold text-nordic-muted uppercase tracking-wider mb-2">
-                  Loan Term
+                  {dict.mortgage.loanTerm}
                 </span>
                 <div className="flex gap-2">
                   {[15, 20, 30].map((years) => (
@@ -177,7 +187,7 @@ export function MortgageCard({
                           : 'bg-clear-day text-nordic-dark border-nordic-dark/10 hover:border-mosque'
                       }`}
                     >
-                      {years} years
+                      {years} {dict.mortgage.years}
                     </button>
                   ))}
                 </div>
